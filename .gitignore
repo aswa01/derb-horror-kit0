@@ -4,3 +4,13 @@ out/
 Cairo-*.ttf
 __pycache__/
 fonts/
+episodes/**/*.wav
+episodes/**/*.mp3
+episodes/**/*.m4a
+episodes/**/*.aac
+episodes/**/*.ogg
+episodes/**/*.opus
+episodes/**/*.flac
+episodes/**/*.mp4
+episodes/**/*.webm
+episodes/**/images/

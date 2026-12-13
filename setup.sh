@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-PKGS="numpy scipy opencv-python-headless pillow fonttools brotli cairocffi"
-if ! python3 -c "import numpy, scipy, cv2, PIL, fontTools, brotli, cairocffi" 2>/dev/null; then
+PKGS="numpy scipy opencv-python-headless pillow fonttools brotli cairocffi noisereduce pyloudnorm librosa"
+if ! python3 -c "import numpy, scipy, cv2, PIL, fontTools, brotli, cairocffi, noisereduce, pyloudnorm, librosa" 2>/dev/null; then
   pip install --quiet $PKGS 2>/dev/null || pip install --quiet --break-system-packages $PKGS
 fi
 
@@ -38,6 +38,26 @@ t.save(f"fonts/{out}.ttf")
 EOF
   fi
 done
+
+# Full Cairo (Arabic + Latin subsets merged) for captions: the Arabic subset alone has no . « » ! :
+if [ ! -f fonts/CairoFull-700.ttf ] || [ ! -f fonts/CairoFull-900.ttf ]; then
+  if [ ! -f .fonts_dl/package/files/cairo-latin-700-normal.woff2 ]; then
+    rm -rf .fonts_dl/package .fonts_dl/fontsource-cairo-*.tgz
+    (cd .fonts_dl && npm pack @fontsource/cairo --silent >/dev/null && tar -xzf fontsource-cairo-*.tgz)
+  fi
+  python3 -I - <<'EOF'
+from fontTools.ttLib import TTFont
+from fontTools import merge
+for w in ("700", "900"):
+    paths = []
+    for sub in ("arabic", "latin"):
+        t = TTFont(f".fonts_dl/package/files/cairo-{sub}-{w}-normal.woff2")
+        t.flavor = None
+        t.save(f".fonts_dl/cairo-{sub}-{w}.ttf")
+        paths.append(f".fonts_dl/cairo-{sub}-{w}.ttf")
+    merge.Merger().merge(paths).save(f"fonts/CairoFull-{w}.ttf")
+EOF
+fi
 
 gcc -O3 -march=native -ffast-math -shared -fPIC -o libderb.so derb.c -lm
 gcc -O3 -march=native -ffast-math -shared -fPIC -o styles/libstyles.so styles/styles.c -lm

@@ -1,0 +1,213 @@
+{
+ "title": "بير الحوش",
+ "offset": 1.0,
+ "duration": 96.2,
+ "shots": [
+  {
+   "start": 0.0,
+   "end": 10.1,
+   "text": "هاد القصة وقعات لواحد الدري سميتو حمزة، فواحد الدوار صغير قريب من سيدي قاسم.",
+   "place": "valley",
+   "mood": "calm",
+   "hero": "walk",
+   "target": null,
+   "with": [],
+   "events": [],
+   "shot": "wide",
+   "_t": {}
+  },
+  {
+   "start": 10.1,
+   "end": 17.85,
+   "text": "كان حمزة كيرجع كل ليلة من الخدمة بوحدو، وكيدوز من واحد الدرب ضيق ومظلم.",
+   "place": "derb",
+   "mood": "tense",
+   "hero": "walk",
+   "target": null,
+   "with": [],
+   "events": [],
+   "shot": "wide",
+   "_t": {}
+  },
+  {
+   "start": 17.85,
+   "end": 26.22,
+   "text": "فواحد الليلة، سمع شي حد كيدق على باب دار قديمة، ما ساكن فيها حتى واحد.",
+   "place": "derb",
+   "mood": "tense",
+   "hero": "walk",
+   "target": "door",
+   "with": [],
+   "events": [],
+   "shot": "medium",
+   "_t": {}
+  },
+  {
+   "start": 26.22,
+   "end": 32.14,
+   "text": "وقف، والريح كتصفر، والضو ديال الزنقة بدا كيطفا ويشعل.",
+   "place": "derb",
+   "mood": "tense",
+   "hero": "stand",
+   "target": null,
+   "with": [],
+   "events": [
+    "lights"
+   ],
+   "shot": "wide",
+   "_t": {
+    "lights": 30.47
+   }
+  },
+  {
+   "start": 32.14,
+   "end": 37.27,
+   "text": "تقرب من الباب بشوية، وقلبو كيضرب بالجهد.",
+   "place": "derb",
+   "mood": "tense",
+   "hero": "approach",
+   "target": "door",
+   "with": [],
+   "events": [],
+   "shot": "medium",
+   "_t": {}
+  },
+  {
+   "start": 37.27,
+   "end": 40.25,
+   "text": "وفجأة، تحل الباب بوحدو.",
+   "place": "derb",
+   "mood": "scare",
+   "hero": "stand",
+   "target": "door",
+   "with": [],
+   "events": [
+    "door_open"
+   ],
+   "shot": "close",
+   "_t": {
+    "door_open": 38.28
+   }
+  },
+  {
+   "start": 40.25,
+   "end": 46.35,
+   "text": "دخل حمزة، ولقا الدار خاوية، غير واحد البير فوسط الحوش.",
+   "place": "house",
+   "mood": "tense",
+   "hero": "enter",
+   "target": "well",
+   "with": [],
+   "events": [],
+   "shot": "wide",
+   "_t": {}
+  },
+  {
+   "start": 46.35,
+   "end": 53.93,
+   "text": "من الداخل ديال البير، سمع صوت مرا كتعيط عليه: «حمزة... هبط عندي».",
+   "place": "house",
+   "mood": "tense",
+   "hero": "walk",
+   "target": "well",
+   "with": [],
+   "events": [],
+   "shot": "medium",
+   "_t": {},
+   "creature": [
+    50.59,
+    52.65
+   ]
+  },
+  {
+   "start": 53.93,
+   "end": 60.85,
+   "text": "تقرب من البير، وشاف فالما وجه ديال مرا، عينيها حمرين بحال الجمر.",
+   "place": "house",
+   "mood": "scare",
+   "hero": "approach",
+   "target": "well",
+   "with": [],
+   "events": [
+    "eyes",
+    "face"
+   ],
+   "shot": "close",
+   "_t": {
+    "face": 56.79,
+    "eyes": 58.19
+   }
+  },
+  {
+   "start": 60.85,
+   "end": 66.48,
+   "text": "جرى حمزة بلا ما يشوف موراه، حتى وصل للمقبرة ديال الدوار.",
+   "place": "cemetery",
+   "mood": "tense",
+   "hero": "run",
+   "target": null,
+   "with": [],
+   "events": [],
+   "shot": "wide",
+   "_t": {}
+  },
+  {
+   "start": 66.48,
+   "end": 73.57,
+   "text": "تما، بين القبور، لقا الحاجة رقية، العجوزة اللي كتعرف كلشي.",
+   "place": "cemetery",
+   "mood": "tense",
+   "hero": "approach",
+   "target": "oldwoman",
+   "with": [
+    "oldwoman"
+   ],
+   "events": [],
+   "shot": "medium",
+   "_t": {}
+  },
+  {
+   "start": 73.57,
+   "end": 81.31,
+   "text": "قالت ليه: «داك البير ما خاصك تقرب ليه، راه فيه اللي ما كيتسماش».",
+   "place": "cemetery",
+   "mood": "tense",
+   "hero": "stand",
+   "target": "oldwoman",
+   "with": [
+    "oldwoman"
+   ],
+   "events": [],
+   "shot": "medium",
+   "_t": {}
+  },
+  {
+   "start": 81.31,
+   "end": 86.55,
+   "text": "من داك النهار، حمزة ما بقاش كيدوز من داك الدرب.",
+   "place": "derb",
+   "mood": "calm",
+   "hero": "none",
+   "target": null,
+   "with": [],
+   "events": [],
+   "shot": "wide",
+   "_t": {}
+  },
+  {
+   "start": 86.55,
+   "end": 96.2,
+   "text": "ولكن كل ليلة، كيسمع نفس الصوت كيعيط عليه من بعيد.",
+   "place": "derb",
+   "mood": "tense",
+   "hero": "none",
+   "target": null,
+   "with": [],
+   "events": [],
+   "shot": "medium",
+   "_t": {},
+   "ending": "woman"
+  }
+ ],
+ "voice": 92.2
+}

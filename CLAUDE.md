@@ -3,7 +3,29 @@
 This repository belongs to Anas, who runs the Moroccan horror-story YouTube channel «الدرب المظلم».
 Reply to him in Modern Standard Arabic (fos7a), short and clear: he works from his phone and is not a programmer.
 
-## When he asks for an episode
+## When he sends his voice recording (full montage, never Blender)
+
+He sends the recording (any audio format) and usually the story text. Make the whole episode with `studio/`:
+
+1. Run `./setup.sh` once per session.
+2. **Choose the title yourself** (rule below) and a Latin slug from it, e.g. `bir_alhouch`. Create `episodes/<slug>/` with
+   `story.txt` (the exact text he read; if he sent only the audio, ask him for the text: captions and scenes need it),
+   `title.txt` (the Arabic title) and his recording as `voice.<ext>`.
+3. `python3 -I studio/episode.py stills episodes/<slug>` and look at `out/<slug>/stills.jpg` (one picture per shot).
+   If a place, character or event is wrong, edit `episodes/<slug>/plan.json` (intents per shot: place, hero, target,
+   with, events, shot; see `studio/plan.py`) and check again.
+4. `python3 -I studio/episode.py build episodes/<slug>`: titled intro + story scenes synced to his voice with burned-in
+   captions, effects and music + subscribe outro. About 2 minutes of rendering per minute of story: for long stories
+   run it in the background with a log and poll until it ends, within the same turn.
+5. `python3 -I studio/short.py episodes/<slug>` (9:16, under a minute) and `python3 -I studio/thumbnail.py episodes/<slug>`.
+6. Send `<slug>_episode.mp4`, `<slug>_short.mp4`, `<slug>_thumbnail.jpg` and `subtitles.srt` from `out/<slug>/`,
+   with one line on the title you chose. Other looks on request: `--style motion` (kinetic text) or `--style images`
+   (his AI pictures in `episodes/<slug>/images/`, used in name order).
+
+Blender is not used for episodes (he asked: it is far too slow). His voice and images stay out of git (.gitignore);
+`story.txt`, `title.txt` and `plan.json` may be committed.
+
+## When he asks for an episode without a recording
 
 He usually sends the story text or its voice-over, and may not give a title.
 
