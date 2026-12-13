@@ -456,6 +456,30 @@ def fx_events(plan, cues):
     return sorted(fx)
 
 
+PLACE_AR = dict(derb='الدرب', house='الحوش', room='البيت', cemetery='المقبرة', valley='الواد', forest='الغابة')
+OBJECT_AR = dict(well='بير', door='باب', mirror='مراية', window='شرجم', tree='شجرة', koubba='ضريح', lantern='فنار')
+BEING_AR = dict(djinn='جن', woman='مرا', oldwoman='عجوزة', child='ولد')
+
+
+def auto_title(plan):
+    """A short title from the strongest moment of the plan (used when no title is given), e.g. «بير الحوش»."""
+    rank = {'face': 4, 'eyes': 3, 'door_open': 2}
+    best, score = None, -1
+    for s in plan['shots']:
+        v = max([rank.get(e, 0) for e in s.get('events', [])] + [0]) + (1 if s.get('mood') == 'scare' else 0)
+        if v > score:
+            best, score = s, v
+    if best is None:
+        return 'الدرب المظلم'
+    place = PLACE_AR.get(best['place'], 'الدرب')
+    if best.get('target') in OBJECT_AR:
+        return '%s %s' % (OBJECT_AR[best['target']], place)
+    for who in ('djinn', 'woman', 'oldwoman', 'child'):
+        if who in best.get('with', []) or best.get('ending') == who:
+            return '%s %s' % (BEING_AR[who], place)
+    return 'ليلة %s' % place
+
+
 def creature_ranges(plan):
     return [tuple(s['creature']) for s in plan['shots'] if s.get('creature')]
 

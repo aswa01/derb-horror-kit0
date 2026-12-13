@@ -232,8 +232,8 @@ def encode(path, W, H, n, frame_fn, audio, pre=None, post=None, crf=22, label="v
     log('%s: %s (%.0f s)' % (label, path, time.time() - t0))
 
 
-def build(ep, title=None, style='shadows', raw=False, captions=True, replan=False):
-    ctx = prepare(ep, raw, replan, title)
+def build(ep, title=None, style='shadows', raw=False, captions=True, replan=False, ctx=None):
+    ctx = ctx or prepare(ep, raw, replan, title)
     title = episode_title(ep, title, ctx['plan'])
     od = ctx['od']
     intro, intro_wav = kit_part('intro', False, title, od)

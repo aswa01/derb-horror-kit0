@@ -46,8 +46,8 @@ def lines_of(title):
     return [' '.join(w[:best]), ' '.join(w[best:])]
 
 
-def make(ep, title=None, style='shadows', at=None, path=None):
-    ctx = E.prepare(ep, title=title)
+def make(ep, title=None, style='shadows', at=None, path=None, ctx=None):
+    ctx = ctx or E.prepare(ep, title=title)
     title = E.episode_title(ep, title, ctx['plan'])
     st = E.Story(ctx, 'images' if style == 'images' else 'shadows', False, False, (W, H))
     k, t = moment(ctx)

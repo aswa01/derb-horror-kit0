@@ -66,8 +66,8 @@ def text_layer(txt, font, maxw, size, col, gcol, gamt, wear=None):
     return K.make_layer(a, col, gcol, gamt, sz, wear, 0.9)
 
 
-def build(ep, title=None, style='shadows', t_from=None, t_to=None, hook=None):
-    ctx = E.prepare(ep, title=title)
+def build(ep, title=None, style='shadows', t_from=None, t_to=None, hook=None, ctx=None):
+    ctx = ctx or E.prepare(ep, title=title)
     if t_from is None:
         t0, t1, i, j = best_window(ctx)
     else:

@@ -1,0 +1,81 @@
+# Automatic montage: every folder sent to inbox/ (from the page docs/index.html, or uploaded on github.com)
+# becomes a GitHub release with the episode, the Short, the thumbnail and the subtitles.
+name: montage
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('ep{0} {1}', ':', inputs.folder) || github.event.head_commit.message }}
+
+on:
+  push:
+    branches: [horror-kit]
+    paths: ['inbox/**']
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: 'Folder name inside inbox/'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: montage
+  cancel-in-progress: false
+
+jobs:
+  episode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Find the episode folder
+        id: ep
+        env:
+          FOLDER: ${{ inputs.folder }}
+        run: |
+          if [ -n "$FOLDER" ]; then
+            dir="inbox/$FOLDER"
+          else
+            dir=$(git diff --name-only HEAD~1 HEAD -- inbox | awk -F/ 'NF>=3 {print $1"/"$2}' | sort -u | tail -n 1)
+          fi
+          ok=false
+          if [ -n "$dir" ] && [ -f "$dir/story.txt" ] && ls "$dir" | grep -qiE '\.(wav|mp3|m4a|aac|ogg|opus|flac|mp4|webm|amr|3gp|mov)$'; then
+            ok=true
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$dir")" >> "$GITHUB_OUTPUT"
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+          echo "episode folder: $dir (story and voice present: $ok)"
+
+      - uses: actions/setup-python@v5
+        if: steps.ep.outputs.ok == 'true'
+        with:
+          python-version: '3.12'
+
+      - name: Install the tools
+        if: steps.ep.outputs.ok == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libfribidi0 libraqm0 libcairo2 > /dev/null
+          ./setup.sh
+          python3 -c "from PIL import features; assert features.check('raqm'), 'Arabic text shaping (raqm) is missing'"
+
+      - name: Make the episode, the Short and the thumbnail
+        if: steps.ep.outputs.ok == 'true'
+        env:
+          DIR: ${{ steps.ep.outputs.dir }}
+        run: python3 -I studio/app.py "$DIR"
+
+      - name: Publish the files
+        if: steps.ep.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.ep.outputs.name }}
+        run: |
+          rel="out/$NAME/release"
+          title=$(cat "$rel/title.txt")
+          gh release delete "ep-$NAME" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "ep-$NAME" "$rel"/*.mp4 "$rel"/*.jpg "$rel"/*.srt \
+            --title "$title" --notes-file "$rel/notes.md" --target "$GITHUB_SHA"
