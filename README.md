@@ -50,6 +50,18 @@ python3 -I silhouette/kandicha.py render out/aicha_kandicha.mp4
 
 ولمعاينة لقطات من أي أسلوب: `python3 -I styles/ink.py test out/check.jpg 3 12 22.6`
 
+## نسخة Blender ثلاثية الأبعاد
+
+في المجلد `blender` تُصنع النسخة ثلاثية الأبعاد من القصة نفسها، بالتوقيت والصوت نفسيهما:
+
+1. `python3 -I blender/bake.py مجلد` يحفظ حركة القصة كلها في الملف `anim.json`.
+2. ضع `anim.json` و`kandicha_3d.py` في مجلد واحد على الحاسوب، ثم شغّل Blender في الخلفية:
+   `blender -b --factory-startup --python kandicha_3d.py -- anim المجلد 1280x720`
+   فيبني المشهد كاملًا ويحفظه في `aicha_kandicha_3d.blend`، ثم يصنع فيديو بلا صوت.
+3. `python3 -I blender/post.py render_3d_0001-0900.mp4 out/aicha_kandicha_3d.mp4` يضيف النصوص والعنوان والصوت.
+
+ولمعاينة لقطات قبل الفيديو: `-- stills المجلد pct=67 3 12.5 22.6`
+
 ## التشغيل يدويًا
 
 ```bash

@@ -27,4 +27,7 @@ Render the vertical version (`./episode.sh "<title>" v`) only when he asks for S
 - `styles/` holds five more looks for the same story (paper, silent, ink, comic, pixel):
   `python3 -I styles/<name>.py render out/<name>.mp4`. They reuse the world, camera, characters and timing of
   `silhouette/kandicha.py`, so a new story starts there and every style follows.
+- `blender/` makes the 3D version in Blender on Anas's computer (Blender MCP): `bake.py` writes `anim.json` from
+  `silhouette/kandicha.py`; copy it with `kandicha_3d.py` to a folder he granted, launch a separate background
+  Blender with `subprocess.Popen` (never touch the file he has open), then finish with `post.py` (captions, sound).
 - Do not commit rendered videos or audio: `out/` is ignored, and GitHub refuses files over 100 MB.
