@@ -24,4 +24,7 @@ Render the vertical version (`./episode.sh "<title>" v`) only when he asks for S
 - `silhouette/kandicha.py` renders the shadow-puppet animated short «عيشة قنديشة» (30 s, horizontal, with sound):
   `python3 -I silhouette/kandicha.py render out/aicha_kandicha.mp4`. Use it as the base when he asks for another
   animated story video (drawings, not motion graphics); check stills with its `test` action before rendering.
+- `styles/` holds five more looks for the same story (paper, silent, ink, comic, pixel):
+  `python3 -I styles/<name>.py render out/<name>.mp4`. They reuse the world, camera, characters and timing of
+  `silhouette/kandicha.py`, so a new story starts there and every style follows.
 - Do not commit rendered videos or audio: `out/` is ignored, and GitHub refuses files over 100 MB.

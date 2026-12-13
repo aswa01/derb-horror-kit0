@@ -458,8 +458,8 @@ def draw_tree(ctx, P):
         ctx.fill()
 
 
-def draw_framing(ctx, t):
-    ctx.set_source_rgb(0.006, 0.008, 0.011)
+def draw_framing(ctx, t, col=(0.006, 0.008, 0.011)):
+    ctx.set_source_rgb(*col)
     for (x, h, lean, w) in FRAMING:
         a = lean + 0.05 * math.sin(t * 1.1 + x)
         tx, ty = x + math.sin(a) * h, 1180 - math.cos(a) * h
@@ -472,6 +472,13 @@ def draw_framing(ctx, t):
 
 
 # ------------------------------------------------------------------ characters
+def part(col, name):
+    """One colour for a whole silhouette, or (other styles) a dict of colours per body part."""
+    if isinstance(col, dict):
+        return col.get(name, col['body'])
+    return col
+
+
 def man_pose(s):
     run, amp, phi = s['run'], s['amp'], s['phi']
     bob = -abs(math.sin(phi)) * (3 * amp + 5 * run)
@@ -499,7 +506,7 @@ def draw_man(ctx, s, col):
     ctx.save()
     ctx.translate(s['x'], gy(s['x']))
     ctx.scale(s['facing'], 1)
-    ctx.set_source_rgb(*col)
+    ctx.set_source_rgb(*part(col, 'legs'))
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
     la, lift = 0.42 * amp + 0.45 * run, 9 * amp + 16 * run
@@ -528,8 +535,10 @@ def draw_man(ctx, s, col):
         ctx.new_sub_path()
         ctx.arc(ex + 9 * math.sin(a), ey + 9 * math.cos(a), 7, 0, TAU)
         ctx.fill()
+    ctx.set_source_rgb(*part(col, 'sleeve_back'))
     sleeve(ab, 10, 15)
     trail, sw = 10 * amp + 26 * run, 4 * amp * math.sin(phi)
+    ctx.set_source_rgb(*part(col, 'body'))
     ctx.move_to(-26, -232)
     ctx.curve_to(-36, -180, -44 - trail * 0.5, -110, -52 - trail, -46)
     ctx.curve_to(-20, -36 + sw, 18, -40 - sw, 50 + sw, -50)
@@ -537,18 +546,49 @@ def draw_man(ctx, s, col):
     ctx.curve_to(16, -240, -12, -240, -26, -232)
     ctx.close_path()
     ctx.fill()
+    if isinstance(col, dict) and 'fold' in col:
+        ctx.set_source_rgb(*col['fold'])
+        ctx.set_line_width(3)
+        ctx.move_to(4, -225)
+        ctx.curve_to(2 - trail * 0.2, -160, -6 - trail * 0.4, -110, -10 - trail * 0.6, -52)
+        ctx.move_to(24, -200)
+        ctx.curve_to(26, -150, 30 + sw, -100, 34 + sw, -55)
+        ctx.stroke()
+    ctx.set_source_rgb(*part(col, 'hood'))
     ctx.move_to(18, -236)
     ctx.curve_to(33, -246, 33, -268, 22, -283)
     ctx.curve_to(10, -297, -14, -301, -30, -293)
     ctx.curve_to(-31, -270, -33, -250, -26, -234)
     ctx.close_path()
     ctx.fill()
+    ctx.set_source_rgb(*part(col, 'face'))
     ctx.new_sub_path()
     ctx.arc(10, -257, 21, 0, TAU)
     ctx.fill()
     poly(ctx, [(26, -250), (33, -243), (24, -238)])
     ctx.fill()
+    if isinstance(col, dict):
+        if 'eye' in col:
+            ctx.set_source_rgb(*col['eye'])
+            ctx.new_sub_path()
+            ctx.arc(22, -260, 2.6, 0, TAU)
+            ctx.fill()
+        ctx.set_source_rgb(*part(col, 'hood'))
+        ctx.set_line_width(10)
+        ctx.new_sub_path()
+        ctx.arc(10, -257, 25, math.radians(196), math.radians(322))
+        ctx.stroke()
+    ctx.set_source_rgb(*part(col, 'sleeve'))
     sleeve(af, 10, 15)
+    if isinstance(col, dict) and 'brad' in col:
+        ctx.set_source_rgb(*col['brad'])
+        ctx.new_sub_path()
+        ctx.arc(0, -222, 4.5, 0, TAU)
+        ctx.fill()
+        ctx.set_source_rgba(1, 1, 1, 0.6)
+        ctx.new_sub_path()
+        ctx.arc(-1.3, -223.3, 1.5, 0, TAU)
+        ctx.fill()
     ctx.restore()
     ctx.restore()
 
@@ -586,7 +626,7 @@ def draw_lantern(ctx, x, y, rot, f, col):
 def draw_woman(ctx, t, s, col):
     """Local frame: feet at the origin, facing +x (the caller mirrors her to face the man)."""
     L, wv = s['lift'], t * 2.3
-    ctx.set_source_rgb(*col)
+    ctx.set_source_rgb(*part(col, 'legs'))
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
     if L > 0.01:
@@ -604,14 +644,17 @@ def draw_woman(ctx, t, s, col):
             ctx.move_to(ox - 9, -47)
             ctx.line_to(ox + 4, -14)
             ctx.stroke()
+            poly(ctx, [(ox - 11, -52), (ox - 21, -46), (ox - 13, -43), (ox - 20, -37), (ox - 8, -38)])
+            ctx.fill()
+            ctx.set_source_rgb(*part(col, 'hoof'))
             ctx.new_sub_path()
             ctx.arc(ox + 4, -13, 4.5, 0, TAU)
             ctx.fill()
             poly(ctx, [(ox - 3, -12), (ox + 9, -14), (ox + 22, -1), (ox + 13, 0), (ox + 10.5, -5), (ox + 8, 0), (ox - 5, 0)])
             ctx.fill()
-            poly(ctx, [(ox - 11, -52), (ox - 21, -46), (ox - 13, -43), (ox - 20, -37), (ox - 8, -38)])
-            ctx.fill()
+            ctx.set_source_rgb(*part(col, 'legs'))
     hf, hb = (44.0, -3 - 66 * L), (-82 - 9 * math.sin(wv), -2 - 30 * L)
+    ctx.set_source_rgb(*part(col, 'haik'))
     ctx.move_to(17, -237)
     ctx.curve_to(19, -212, 12, -192, 12, -173)
     ctx.curve_to(16, -120, 30 + 4 * math.sin(wv * 1.1), -60, *hf)
@@ -622,6 +665,15 @@ def draw_woman(ctx, t, s, col):
     ctx.curve_to(-22, -200, -25, -226, -22, -238)
     ctx.close_path()
     ctx.fill()
+    if isinstance(col, dict) and 'fold' in col:
+        ctx.set_source_rgb(*col['fold'])
+        ctx.set_line_width(2.5)
+        ctx.move_to(-4, -228)
+        ctx.curve_to(-8, -170, -20 - 6 * math.sin(wv), -110, -30 - 8 * math.sin(wv), -40 - 20 * L)
+        ctx.move_to(8, -200)
+        ctx.curve_to(10, -150, 18 + 3 * math.sin(wv * 1.1), -100, 22, -40 - 40 * L)
+        ctx.stroke()
+    ctx.set_source_rgb(*part(col, 'skin'))
     ctx.rectangle(-5, -250, 11, 16)
     ctx.fill()
     ctx.new_sub_path()
@@ -629,6 +681,19 @@ def draw_woman(ctx, t, s, col):
     ctx.fill()
     poly(ctx, [(19, -268), (25, -261), (19, -257)])
     ctx.fill()
+    if isinstance(col, dict):
+        ctx.set_source_rgb(*part(col, 'hair'))
+        ctx.move_to(2 + 20.5 * math.cos(math.radians(140)), -263 + 20.5 * math.sin(math.radians(140)))
+        ctx.arc(2, -263, 20.5, math.radians(140), math.radians(338))
+        ctx.close_path()
+        ctx.fill()
+        if 'eye' in col and s.get('eyes', 0) <= 0:
+            ctx.set_source_rgb(*col['eye'])
+            ctx.set_line_width(2.2)
+            ctx.move_to(9, -262)
+            ctx.curve_to(11, -259.5, 14, -259.5, 16, -262)
+            ctx.stroke()
+    ctx.set_source_rgb(*part(col, 'hair'))
     for j in range(7):
         Lh = 150 + 14 * j
         top, bot = [], []
@@ -646,8 +711,10 @@ def draw_woman(ctx, t, s, col):
     ex, ey = sx + 50 * math.sin(0.85), sy + 50 * math.cos(0.85)
     b = 0.55 + 0.28 * bk
     hx, hy = ex + 44 * math.sin(b), ey - 44 * math.cos(b)
+    ctx.set_source_rgb(*part(col, 'haik'))
     poly(ctx, [(sx - 4, sy - 2), (ex, ey), (14, -176)])
     ctx.fill()
+    ctx.set_source_rgb(*part(col, 'skin'))
     ctx.set_line_width(7.5)
     ctx.move_to(sx, sy)
     ctx.line_to(ex, ey)
@@ -844,7 +911,8 @@ SURF = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
 CTX = cairo.Context(SURF)
 
 
-def render(i):
+def render(i, text=True, glitch=True, post=True):
+    """Frame i of the silhouette film; other styles reuse it with text, glitch or grain switched off."""
     t = i / FPS
     cam = camera(t, i)
     P = palette(keyed(t, [(21.85, 0.0), (22.3, 1.0)]))
@@ -946,21 +1014,23 @@ def render(i):
     g = sm(t / 0.8) * keyed(t, [(25.8, 1.0), (26.6, 0.55)]) * (1 - sm((t - 29.3) / 0.7))
     if g < 0.999:
         img = cv2.convertScaleAbs(img, alpha=g)
-    if 23.38 <= t < 23.62:
+    if glitch and 23.38 <= t < 23.62:
         img = K.do_glitch(img, 1 - (t - 23.38) / 0.24, i)
     if t >= 21.88:
         fl = 0.35 * math.exp(-(t - 21.88) / 0.06) * 255
         if fl > 0.5:
             img = cv2.add(img, (fl, fl, fl, 0))
     img = np.ascontiguousarray(img)
+    if not post:
+        return img
     rr = np.random.RandomState((i // 2) * 31 + 7)
     K._lib.post_pass(W, H, img, VIG, GRAIN, 1024, 1024, int(rr.randint(1024)), int(rr.randint(1024)), float(max(0.35, g)))
-    for t0, t1, L in CAPS:
+    for t0, t1, L in (CAPS if text else []):
         if t0 <= t <= t1:
             v = sm((t - t0) / 0.5) * (1 - sm((t - (t1 - 0.5)) / 0.5))
             K.comp_layer(img, L, W / 2, 0.105 * H, v, blur=5 * (1 - sm((t - t0) / 0.5)))
     u = t - 27.6
-    if u >= 0:
+    if text and u >= 0:
         fade = 1 - sm((t - 29.3) / 0.7)
         K.comp_layer(img, TITLE, W / 2, 0.44 * H, K.flick(u) * fade, int(round(10 * (1 - sm(u / 0.5)) + 1)), 1.06 - 0.06 * sm(u / 0.5))
         K.comp_layer(img, SUB, W / 2, 0.44 * H + 150, sm((u - 0.5) / 0.5) * fade)

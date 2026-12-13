@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Installs the Python libraries if missing, fetches the Cairo Arabic font (SIL OFL) and builds the C kernel.
+# Installs the Python libraries if missing, fetches the Arabic fonts (all SIL OFL, from Fontsource)
+# and builds the C kernels.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -20,5 +21,24 @@ for w in ("900", "700"):
 EOF
 fi
 
+# Extra fonts for the style versions in styles/
+mkdir -p .fonts_dl fonts
+for spec in amiri:700:Amiri-700 aref-ruqaa:700:ArefRuqaa-700 lalezar:400:Lalezar-400 rakkas:400:Rakkas-400; do
+  IFS=: read -r pkg w out <<< "$spec"
+  if [ ! -f "fonts/$out.ttf" ]; then
+    rm -rf ".fonts_dl/$pkg" .fonts_dl/fontsource-"$pkg"-*.tgz
+    (cd .fonts_dl && npm pack "@fontsource/$pkg" --silent >/dev/null && mkdir -p "$pkg" && tar -xzf fontsource-"$pkg"-*.tgz -C "$pkg")
+    python3 -I - "$pkg" "$w" "$out" <<'EOF'
+import sys
+from fontTools.ttLib import TTFont
+pkg, w, out = sys.argv[1:4]
+t = TTFont(f".fonts_dl/{pkg}/package/files/{pkg}-arabic-{w}-normal.woff2")
+t.flavor = None
+t.save(f"fonts/{out}.ttf")
+EOF
+  fi
+done
+
 gcc -O3 -march=native -ffast-math -shared -fPIC -o libderb.so derb.c -lm
+gcc -O3 -march=native -ffast-math -shared -fPIC -o styles/libstyles.so styles/styles.c -lm
 echo "setup ok"

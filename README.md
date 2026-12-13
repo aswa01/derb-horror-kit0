@@ -36,6 +36,20 @@ python3 -I silhouette/kandicha.py render out/aicha_kandicha.mp4
 
 ولمعاينة لقطات دون تصدير الفيديو: `python3 -I silhouette/kandicha.py test out/check.jpg 3 12 22.6 24`
 
+## خمسة أساليب أخرى للقصة نفسها
+
+في المجلد `styles` خمس نسخ أخرى من «عيشة قنديشة»، بالقصة والتوقيت نفسيهما، لكن بشكل مختلف:
+
+| الأسلوب | الأمر |
+|---|---|
+| الورق المقصوص | `python3 -I styles/paper.py render out/paper.mp4` |
+| الفيلم الصامت القديم (مع عزف بيانو) | `python3 -I styles/silent.py render out/silent.mp4` |
+| الرسم بالحبر على ورق قديم | `python3 -I styles/ink.py render out/ink.mp4` |
+| القصص المصورة (كوميكس) | `python3 -I styles/comic.py render out/comic.mp4` |
+| البكسل آرت (مع موسيقى ألعاب قديمة) | `python3 -I styles/pixel.py render out/pixel.mp4` |
+
+ولمعاينة لقطات من أي أسلوب: `python3 -I styles/ink.py test out/check.jpg 3 12 22.6`
+
 ## التشغيل يدويًا
 
 ```bash
