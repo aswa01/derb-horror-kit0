@@ -25,6 +25,11 @@ def bloom(img):
     return cv2.add(img, cv2.resize(np.clip(b, 0, 255), (W, H), interpolation=cv2.INTER_LINEAR).astype(np.uint8))
 
 
+_yy, _xx = np.mgrid[0:H, 0:W].astype(np.float32)
+SCRIM = np.clip(1.25 - np.sqrt(((_xx - W / 2) / (W * 0.42)) ** 2 + ((_yy - 0.47 * H) / (H * 0.30)) ** 2), 0, 1).astype(np.float32)
+SCRIM = 0.55 + 0.45 * SCRIM
+
+
 def finish(img, i):
     t = i / C.FPS
     img = bloom(img)
@@ -45,6 +50,9 @@ def finish(img, i):
             v = S.sm((t - t0) / 0.5) * (1 - S.sm((t - (t1 - 0.5)) / 0.5))
             K.comp_layer(img, L, W / 2, 0.105 * H, v, blur=5 * (1 - S.sm((t - t0) / 0.5)))
     u = t - 27.6
+    if u > -0.4:
+        k = S.sm((u + 0.4) / 0.6)
+        img[:] = (img.astype(np.float32) * (1 - 0.72 * k * SCRIM)[..., None]).astype(np.uint8)
     if u >= 0:
         fade = 1 - S.sm((t - 29.3) / 0.7)
         K.comp_layer(img, S.TITLE, W / 2, 0.44 * H, K.flick(u) * fade, int(round(10 * (1 - S.sm(u / 0.5)) + 1)),
