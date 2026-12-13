@@ -21,4 +21,7 @@ Render the vertical version (`./episode.sh "<title>" v`) only when he asks for S
 
 - Change the line under the title with `DERB_TAG_A` / `DERB_TAG_B`, and the outro lines with `DERB_OUT1..3` (see README.md).
 - `./make_kit.sh` rebuilds the whole kit (intro, outro, overlays, transitions, 16 sound effects).
+- `silhouette/kandicha.py` renders the shadow-puppet animated short «عيشة قنديشة» (30 s, horizontal, with sound):
+  `python3 -I silhouette/kandicha.py render out/aicha_kandicha.mp4`. Use it as the base when he asks for another
+  animated story video (drawings, not motion graphics); check stills with its `test` action before rendering.
 - Do not commit rendered videos or audio: `out/` is ignored, and GitHub refuses files over 100 MB.

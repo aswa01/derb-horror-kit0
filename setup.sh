@@ -3,9 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-if ! python3 -c "import numpy, scipy, cv2, PIL, fontTools, brotli" 2>/dev/null; then
-  pip install --quiet numpy scipy opencv-python-headless pillow fonttools brotli 2>/dev/null \
-    || pip install --quiet --break-system-packages numpy scipy opencv-python-headless pillow fonttools brotli
+PKGS="numpy scipy opencv-python-headless pillow fonttools brotli cairocffi"
+if ! python3 -c "import numpy, scipy, cv2, PIL, fontTools, brotli, cairocffi" 2>/dev/null; then
+  pip install --quiet $PKGS 2>/dev/null || pip install --quiet --break-system-packages $PKGS
 fi
 
 if [ ! -f Cairo-900.ttf ] || [ ! -f Cairo-700.ttf ]; then
