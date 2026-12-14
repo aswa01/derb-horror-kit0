@@ -9,7 +9,7 @@ The user sends **only the audio** of a story they recorded, and optionally its t
 video in which the scenes follow the narration, with word-by-word captions, ambience and effects. It works for horror
 episodes (5-15 min, 16:9) and for Shorts (9:16, under 60 s).
 
-The engine is in `engine/` next to this file. References:
+The engine is in `engine/` next to this file (in the derb-horror-kit0 repository: `lowpoly-stories/engine/`). References:
 - `engine/docs/episode-format.md`: the episode file (scenes timed to the voice), sets, props, rendering, speed. Read it first.
 - `engine/docs/film-format.md`: characters, actions, gestures, emotions, camera shots, graphics.
 - `engine/examples/sample/`: a complete example made from a 33 s narration (audio, transcript, episode file).
