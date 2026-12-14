@@ -45,3 +45,14 @@ DERB_TITLE="بيت الغولة" python3 scene.py intro v render intro.mp4
 `v` للنسخة العمودية (الشورتس) و`h` للأفقية، و`intro` أو `outro`.
 
 يحتاج: Python 3 مع numpy وscipy وopencv وPillow (بدعم raqm)، وffmpeg، وgcc، وnpm.
+
+## قصص Low-Poly (فيديو ثلاثي الأبعاد من صوتك)
+
+في المجلد [`lowpoly-stories/`](lowpoly-stories/) أداة تأخذ تسجيل القصة بصوتك، فتفرّغه نصًا، وتقسّم القصة إلى مشاهد
+ثلاثية الأبعاد بأسلوب Low-Poly مضبوطة على كلماتك، مع ترجمة كلمة بكلمة وأجواء ليلية ومؤثرات. تُخرج حلقة 16:9 وShort
+عموديًا 9:16. الشرح في [`lowpoly-stories/README.md`](lowpoly-stories/README.md)، والدليل المصوّر في
+[`lowpoly-stories/engine/docs/guide-ar.pdf`](lowpoly-stories/engine/docs/guide-ar.pdf)، وتعليمات Claude في
+[`lowpoly-stories/skill/lowpoly-stories/SKILL.md`](lowpoly-stories/skill/lowpoly-stories/SKILL.md).
+
+> اصنع لي فيديو Low-Poly من هذا الصوت (حلقة 16:9 وShort).
+

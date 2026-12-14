@@ -1,0 +1,7 @@
+node_modules/
+*.mp4
+*-sheet.jpg
+* sheet.jpg
+out/
+.DS_Store
+__pycache__/
