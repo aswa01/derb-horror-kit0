@@ -1,0 +1,47 @@
+# Free footage packs: the page writes packs/<name>/pack.json (videos and pictures chosen per scene);
+# this downloads them in scene order into one ZIP and publishes it as release pack-<name>.
+name: packs
+run-name: ${{ github.event.head_commit.message }}
+
+on:
+  push:
+    branches: [horror-kit]
+    paths: ['packs/**']
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Find the pack
+        id: p
+        run: |
+          dir=$(git diff --name-only HEAD~1 HEAD -- packs | awk -F/ 'NF>=3 {print $1"/"$2}' | sort -u | tail -n 1)
+          ok=false
+          if [ -n "$dir" ] && [ -f "$dir/pack.json" ]; then ok=true; fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$dir")" >> "$GITHUB_OUTPUT"
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+
+      - name: Download the videos and pictures
+        if: steps.p.outputs.ok == 'true'
+        env:
+          DIR: ${{ steps.p.outputs.dir }}
+        run: python3 -I studio/pack.py "$DIR" out/pack
+
+      - name: Publish the ZIP
+        if: steps.p.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.p.outputs.name }}
+        run: |
+          title=$(cat out/pack/title.txt)
+          gh release delete "pack-$NAME" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "pack-$NAME" "out/pack/$NAME.zip" --title "لقطات: $title" --notes-file out/pack/notes.md --target "$GITHUB_SHA"

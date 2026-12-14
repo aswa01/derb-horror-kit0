@@ -34,6 +34,11 @@ SRT), which the page lists. Without a title, `plan.auto_title` names the episode
 `gh api repos/aswa01/derb-horror-kit0/actions/runs/<id>/jobs`, fix the code, push, and rerun the folder from the
 Actions tab (workflow_dispatch with the folder name).
 
+The page's «لقطات مجانية» tab splits a story into scenes, maps Darija words to English searches (`DICT` in
+docs/index.html), searches Pexels and Pixabay from the browser with his own keys (kept on his phone), and commits the
+chosen items to `packs/<name>/pack.json`; `.github/workflows/packs.yml` runs `studio/pack.py` and publishes release
+`pack-<name>` (one ZIP in scene order with scenes.txt and credits.txt). Never put his API keys in the repository.
+
 ## When he asks for an episode without a recording
 
 He usually sends the story text or its voice-over, and may not give a title.

@@ -43,7 +43,7 @@
     font: inherit; font-weight: 800; font-size: 18px; cursor: pointer; box-shadow: 0 6px 24px rgba(200, 35, 26, .35);
   }
   button.main:disabled { background: #5a2723; box-shadow: none; cursor: default; }
-  button.small { background: #222735; color: var(--text); border: 0; border-radius: 10px; padding: 7px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  button.small, a.small { background: #222735; color: var(--text); border: 0; border-radius: 10px; padding: 7px 12px; font: inherit; font-size: 14px; cursor: pointer; }
   ol { padding-inline-start: 20px; margin: 8px 0; }
   ol li { margin-bottom: 6px; }
   bdi { white-space: nowrap; }
@@ -69,6 +69,35 @@
   .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
   .hidden { display: none !important; }
   footer { text-align: center; color: var(--dim); font-size: 13px; margin-top: 10px; }
+  .tabs { display: flex; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 5px;
+    margin-bottom: 14px; position: sticky; top: 6px; z-index: 5; }
+  .tabs button { flex: 1; background: transparent; border: 0; color: var(--dim); font: inherit; font-weight: 700; padding: 9px 4px;
+    border-radius: 10px; cursor: pointer; }
+  .tabs button.on { background: var(--red); color: #fff; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .tile { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; background: #0e1016; border: 2px solid transparent; cursor: pointer; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile.sel { border-color: var(--red2); }
+  .tile .tb { position: absolute; bottom: 4px; left: 4px; background: rgba(0, 0, 0, .72); font-size: 12px; padding: 0 6px; border-radius: 6px; direction: ltr; }
+  .tile .ts { position: absolute; top: 4px; left: 4px; background: rgba(0, 0, 0, .6); font-size: 11px; padding: 0 5px; border-radius: 5px; }
+  .tile .ck { position: absolute; top: 4px; right: 4px; background: var(--red2); width: 22px; height: 22px; border-radius: 50%;
+    display: none; text-align: center; line-height: 22px; font-size: 13px; color: #fff; }
+  .tile.sel .ck { display: block; }
+  .scene .st { color: var(--dim); font-size: 14px; margin: 4px 0 0; }
+  .scene .q { font-size: 12px; color: var(--gold); }
+  .scene .more { margin-top: 10px; gap: 6px; }
+  .scene .more input { padding: 8px 10px; font-size: 14px; }
+  .packbar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: linear-gradient(rgba(11, 13, 18, 0), var(--bg) 35%); z-index: 6; }
+  .packbar .main { max-width: 560px; margin: 0 auto; display: block; }
+  .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .88); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 14px; }
+  .mbox { width: 100%; max-width: 560px; }
+  .mbox video, .mbox img { width: 100%; border-radius: 12px; max-height: 70vh; background: #000; display: block; }
+  .mrow { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+  a.small { text-decoration: none; display: inline-block; }
+  a.small.red { background: var(--red); color: #fff; font-weight: 700; }
+  .credit { text-align: center; }
+  body.padded { padding-bottom: 110px; }
 </style>
 </head>
 <body>
@@ -77,6 +106,12 @@
     <h1>الدرب المظلم</h1>
     <p>صانع الحلقات: صوتك ونص القصة، والباقي على GitHub</p>
   </header>
+
+  <nav id="tabs" class="tabs hidden">
+    <button data-tab="ep">حلقة جديدة</button>
+    <button data-tab="stock">لقطات مجانية</button>
+    <button data-tab="mine">حلقاتي</button>
+  </nav>
 
   <section id="setup" class="card hidden">
     <h2>إعداد أول مرة</h2>
@@ -130,10 +165,54 @@
     <div id="eps"><p class="hint">جارٍ التحميل...</p></div>
   </section>
 
+  <section id="stock" class="hidden">
+    <div class="card" id="keysCard">
+      <div class="row"><h2 style="margin:0">مفاتيح Pexels وPixabay</h2><button class="small" id="keysToggle">تعديل</button></div>
+      <div id="keysBody">
+        <p class="hint">مفتاحان مجانيان، ويكفي أحدهما. يبقيان محفوظين في هاتفك وحده.</p>
+        <label for="pexKey">مفتاح <bdi>Pexels</bdi> — <a href="https://www.pexels.com/api/" target="_blank" rel="noopener">احصل عليه</a></label>
+        <input id="pexKey" type="password" dir="ltr" autocomplete="off">
+        <label for="pixKey">مفتاح <bdi>Pixabay</bdi> — <a href="https://pixabay.com/api/docs/" target="_blank" rel="noopener">احصل عليه</a></label>
+        <input id="pixKey" type="password" dir="ltr" autocomplete="off">
+        <button class="main" id="saveKeys">حفظ المفتاحين</button>
+        <div id="keysMsg" class="hint"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>لقطات لقصتك</h2>
+      <label for="sTitle">اسم القصة</label>
+      <input id="sTitle" type="text" placeholder="مثلًا: بير الحوش">
+      <label for="sStory">نص القصة</label>
+      <textarea id="sStory" placeholder="الصق هنا نص القصة..."></textarea>
+      <p class="hint">لكل مشهد فيديوهات وصور مجانية. اضغط على أي لقطة لتشاهدها أو تحمّلها، والمختار منها عليه علامة ✓.</p>
+      <button class="main" id="search">ابحث عن لقطات</button>
+      <div id="sMsg"></div>
+    </div>
+    <div id="scenes"></div>
+    <div class="card">
+      <div class="row"><h2 style="margin:0">حزمي</h2><button class="small" id="refreshPacks">تحديث</button></div>
+      <div id="packs"><p class="hint">لا توجد حزم بعد.</p></div>
+    </div>
+    <p class="hint credit">الفيديوهات والصور من <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a> و<a href="https://pixabay.com" target="_blank" rel="noopener">Pixabay</a></p>
+  </section>
+
   <footer>
     <button class="small hidden" id="forget">تغيير المفتاح</button>
   </footer>
 </main>
+
+<div id="packBar" class="packbar hidden"><button class="main" id="makePack">حمّل المختار في ملف واحد</button></div>
+<div id="modal" class="modal hidden">
+  <div class="mbox">
+    <div id="mMedia"></div>
+    <div class="mrow">
+      <button class="small" id="mPick">اختيار</button>
+      <a class="small red" id="mDl" target="_blank" rel="noopener">تحميل</a>
+      <a class="small" id="mSrc" target="_blank" rel="noopener">المصدر</a>
+      <button class="small" id="mClose">إغلاق</button>
+    </div>
+  </div>
+</div>
 
 <script>
 const OWNER = 'aswa01', REPO = 'derb-horror-kit0', BRANCH = 'horror-kit', WORKFLOW = 'montage.yml';
@@ -174,11 +253,33 @@ function explain(e) {
 function show() {
   const has = !!TOKEN;
   $('setup').classList.toggle('hidden', has);
-  $('new').classList.toggle('hidden', !has);
-  $('list').classList.toggle('hidden', !has);
+  $('tabs').classList.toggle('hidden', !has);
   $('forget').classList.toggle('hidden', !has);
-  if (has) loadList();
+  if (has) {
+    tab(localStorage.getItem('derb_tab') || 'ep');
+    loadList();
+  } else {
+    ['new', 'stock', 'list'].forEach(id => $(id).classList.add('hidden'));
+  }
 }
+
+function tab(name) {
+  const map = { ep: 'new', stock: 'stock', mine: 'list' };
+  for (const k in map) {
+    $(map[k]).classList.toggle('hidden', k !== name);
+    document.querySelector('[data-tab="' + k + '"]').classList.toggle('on', k === name);
+  }
+  localStorage.setItem('derb_tab', name);
+  updateBar();
+  if (name === 'mine') loadList();
+  if (name === 'stock') {
+    if (!$('sStory').value.trim() && $('story').value.trim()) $('sStory').value = $('story').value;
+    if (!$('sTitle').value.trim() && $('title').value.trim()) $('sTitle').value = $('title').value;
+    keysUI();
+    loadPacks();
+  }
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => tab(b.dataset.tab));
 
 $('saveToken').onclick = async () => {
   const t = $('token').value.trim();
@@ -277,6 +378,39 @@ function setBar(v) {
 
 function say(text, bad) { $('msg').innerHTML = bad ? '<span class="err">' + text + '</span>' : text; }
 
+async function commitFiles(files, prefix, message, note) {
+  note = note || say;
+  const total = files.reduce((n, f) => n + (f.file ? f.file.size : 1000), 0);
+  let done = 0;
+  const tree = [];
+  for (const f of files) {
+    note('جارٍ رفع ' + (f.file ? f.file.name : f.path) + '...');
+    let blob;
+    if (f.file) {
+      const b64 = await readB64(f.file);
+      blob = await postBlob({ content: b64, encoding: 'base64' }, p => setBar((done + p * f.file.size) / total));
+      done += f.file.size;
+    } else {
+      blob = await postBlob({ content: f.text, encoding: 'utf-8' });
+      done += 1000;
+    }
+    if (f.file) setBar(done / total);
+    tree.push({ path: prefix + f.path, mode: '100644', type: 'blob', sha: blob.sha });
+  }
+  for (let attempt = 0; ; attempt++) {
+    const ref = await api('/git/ref/heads/' + BRANCH);
+    const base = await api('/git/commits/' + ref.object.sha);
+    const t = await api('/git/trees', 'POST', { base_tree: base.tree.sha, tree });
+    const c = await api('/git/commits', 'POST', { message, tree: t.sha, parents: [ref.object.sha] });
+    try {
+      await api('/git/refs/heads/' + BRANCH, 'PATCH', { sha: c.sha });
+      return c.sha;
+    } catch (e) {
+      if (e.status !== 422 || attempt >= 2) throw e;
+    }
+  }
+}
+
 $('send').onclick = async () => {
   const title = $('title').value.trim(), story = $('story').value.trim(), voice = $('voice').files[0];
   const style = $('style').value, images = Array.from($('images').files || []);
@@ -295,36 +429,7 @@ $('send').onclick = async () => {
       const e = (im.name.split('.').pop() || 'jpg').toLowerCase();
       files.push({ path: 'images/' + String(k + 1).padStart(2, '0') + '.' + e, file: im });
     });
-    const total = files.reduce((s, f) => s + (f.file ? f.file.size : 1000), 0);
-    let done = 0;
-    const tree = [];
-    for (const f of files) {
-      say('جارٍ رفع ' + (f.file ? f.file.name : f.path) + '...');
-      let blob;
-      if (f.file) {
-        const b64 = await readB64(f.file);
-        blob = await postBlob({ content: b64, encoding: 'base64' }, p => setBar((done + p * f.file.size) / total));
-        done += f.file.size;
-      } else {
-        blob = await postBlob({ content: f.text, encoding: 'utf-8' });
-        done += 1000;
-      }
-      setBar(done / total);
-      tree.push({ path: 'inbox/' + name + '/' + f.path, mode: '100644', type: 'blob', sha: blob.sha });
-    }
-    say('جارٍ إرسال الحلقة...');
-    for (let attempt = 0; ; attempt++) {
-      const ref = await api('/git/ref/heads/' + BRANCH);
-      const base = await api('/git/commits/' + ref.object.sha);
-      const t = await api('/git/trees', 'POST', { base_tree: base.tree.sha, tree });
-      const c = await api('/git/commits', 'POST', { message: 'ep: ' + name + ' | ' + (title || 'عنوان تلقائي'), tree: t.sha, parents: [ref.object.sha] });
-      try {
-        await api('/git/refs/heads/' + BRANCH, 'PATCH', { sha: c.sha });
-        break;
-      } catch (e) {
-        if (e.status !== 422 || attempt >= 2) throw e;
-      }
-    }
+    await commitFiles(files, 'inbox/' + name + '/', 'ep: ' + name + ' | ' + (title || 'عنوان تلقائي'));
     const meta = JSON.parse(localStorage.getItem(META) || '{}');
     meta[name] = { title: title, dur: await duration(voice), sent: Date.now() };
     localStorage.setItem(META, JSON.stringify(meta));
@@ -343,7 +448,7 @@ $('send').onclick = async () => {
 };
 
 function epName(run) {
-  const m = /ep:\s*([a-z0-9][a-z0-9_-]*)/.exec(run.display_title || '');
+  const m = /^ep:\s*([a-z0-9][a-z0-9_-]*)/.exec(run.display_title || '');
   return m ? m[1] : null;
 }
 
@@ -418,6 +523,417 @@ async function loadList() {
   }
   $('eps').innerHTML = items.length ? items.join('') : '<p class="hint">لا توجد حلقات بعد. أرسل أول حلقة من الأعلى.</p>';
   timer = setTimeout(loadList, busy ? 20000 : 90000);
+}
+
+
+// ------------------------------------------------------------------ free footage (Pexels, Pixabay)
+const PEX = 'derb_pexels', PIX = 'derb_pixabay';
+let SCENES = [], CUR = null;
+const QCACHE = {};
+
+function keysUI(open) {
+  const has = !!(localStorage.getItem(PEX) || localStorage.getItem(PIX));
+  $('keysBody').classList.toggle('hidden', has && !open);
+  $('keysToggle').classList.toggle('hidden', !has);
+  $('pexKey').value = localStorage.getItem(PEX) || '';
+  $('pixKey').value = localStorage.getItem(PIX) || '';
+}
+$('keysToggle').onclick = () => keysUI(true);
+
+$('saveKeys').onclick = async () => {
+  const pk = $('pexKey').value.trim(), xk = $('pixKey').value.trim();
+  if (!pk && !xk) return $('keysMsg').innerHTML = '<span class="err">ضع مفتاحًا واحدًا على الأقل.</span>';
+  $('keysMsg').textContent = 'جارٍ التحقق...';
+  const bad = [];
+  if (pk) {
+    const r = await fetch('https://api.pexels.com/v1/search?query=night&per_page=1', { headers: { Authorization: pk } }).catch(() => null);
+    if (!r || !r.ok) bad.push('Pexels');
+  }
+  if (xk) {
+    const r = await fetch('https://pixabay.com/api/?key=' + encodeURIComponent(xk) + '&q=night&per_page=3').catch(() => null);
+    if (!r || !r.ok) bad.push('Pixabay');
+  }
+  if (bad.length) return $('keysMsg').innerHTML = '<span class="err">مفتاح <bdi>' + bad.join(' و ') + '</bdi> غير صحيح. انسخه من جديد.</span>';
+  if (pk) localStorage.setItem(PEX, pk); else localStorage.removeItem(PEX);
+  if (xk) localStorage.setItem(PIX, xk); else localStorage.removeItem(PIX);
+  $('keysMsg').textContent = 'حُفظ المفتاحان.';
+  keysUI(false);
+};
+
+// Darija / Arabic words of a scene -> English search words. '=' marks words that must match exactly.
+const NOSTRIP = new Set(['كبير', 'كبيرة', 'كبار', 'فين', 'باش', 'فاش', 'كيفاش', 'لاش', 'بلاد', 'بلاصة', 'كلشي', 'كاين', 'كاينة', 'بزاف', 'فوق', 'لور']);
+const DICT = [
+  [0, [['=باب', '=الباب', 'البيبان', '=بابها', '=بابو'], ['تحل', 'تحلات', 'انفتح', 'تفتح', 'تفتحات', 'فتح', 'فتحات']], 'door slowly opening dark'],
+  [0, [['=باب', '=الباب', 'البيبان', '=بابها', '=بابو'], ['=دق', 'كيدق', 'كتدق', 'دقات', 'طرق', 'يطرق']], 'knocking on old door'],
+  [0, [['=ضو', '=الضو', 'الضوء', 'فنار', 'لامبة', 'البولة', 'شمعة'], ['طفا', 'كيطفا', 'تطفا', 'انطفأ', 'طفات', 'كيشعل', 'ويشعل']], 'flickering light in the dark'],
+  [0, [['عينين', 'عينيها', 'عينيه', 'عيون', 'عيونها', 'عينيو'], ['=حمر', 'حمرين', 'حمرا', 'جمر', 'الجمر', 'كيشعلو', 'كيضويو', 'كيلمعو']], 'glowing red eyes in the dark'],
+  [1, ['=بير', '=بيرها'], 'old stone well'],
+  [1, ['مراية', 'المراية', 'مرآة'], 'mirror in a dark room'],
+  [1, ['شمعة', '=شمع'], 'candle flame in darkness'],
+  [1, ['فنار', 'قنديل', 'لامبة'], 'old lantern at night'],
+  [1, ['=باب', '=الباب', 'البيبان', '=بابها', '=بابو'], 'old wooden door at night'],
+  [1, ['شرجم', 'نافذة', 'شباك'], 'window at night'],
+  [1, ['=وجه', '=وجهها', '=وجهو', '=الوجه'], 'creepy face in shadow'],
+  [1, ['=دم', '=الدم', '=دمو', '=دمها'], 'blood drops'],
+  [1, ['تابوت', 'كفن'], 'coffin in the dark'],
+  [1, ['طلاسم', '=سحر', '=السحر', 'شعوذة', 'سحور'], 'old book candle ritual'],
+  [1, ['=نار', '=النار', 'العافية'], 'fire in the dark'],
+  [1, ['=قمر', '=القمر'], 'full moon night clouds'],
+  [1, ['=رعد', '=الرعد', '=برق', '=البرق', 'العاصفة'], 'lightning storm at night'],
+  [1, ['=شتا', '=الشتا', 'مطر'], 'rain at night'],
+  [1, ['=ريح', '=الريح', 'رياح', 'كتصفر'], 'wind blowing trees at night'],
+  [1, ['ضباب', 'غمام'], 'fog at night'],
+  [1, ['=قط', '=القط', '=مش', '=المش', 'قطة'], 'black cat at night'],
+  [1, ['=كلب', '=الكلب', 'كلاب'], 'dog barking at night'],
+  [1, ['غراب', 'غربان'], 'crows'],
+  [1, ['بومة', '=بوم'], 'owl at night'],
+  [1, ['عنكبوت'], 'spider web'],
+  [1, ['تيليفون', 'الهاتف', 'بورطابل', 'تلفون'], 'phone screen in the dark'],
+  [1, ['طوموبيل', 'سيارة', 'طونوبيل'], 'car on a dark road at night'],
+  [1, ['=يد', '=يدها', '=يدو', 'يديه'], 'hand in the dark'],
+  [1, ['خطوات', '=خطوة'], 'footsteps at night'],
+  [2, ['=جن', '=الجن', 'جنون', 'عفريت', 'شيطان', '=غول', 'غولة', 'شبح', '=مسخ', 'جنية'], 'shadow figure in the dark'],
+  [2, ['قنديشة'], 'ghost woman in white dress'],
+  [2, ['عجوزة', '=عجوز', 'شارفة', '=الحاجة'], 'old woman silhouette'],
+  [2, ['=طفل', '=طفلة', '=وليد', '=الطفل'], 'child silhouette in the dark'],
+  [2, ['=مرا', '=المرا', 'امرأة', '=مراة', '=بنت', '=البنت', 'عروسة', '=لالة'], 'woman silhouette at night'],
+  [3, ['=جرى', '=جرا', 'كيجري', '=هرب', 'كيهرب', 'جرات', 'هربات'], 'running in the dark at night'],
+  [3, ['صرخ', 'صرخة', '=غوت', 'غوات'], 'scream horror'],
+  [3, ['=خاف', 'خافت', 'الخوف', 'قلبو', 'قلبي', 'ترعد', 'تخلع'], 'scared person in the dark'],
+  [3, ['=نعس', 'ناعس', 'نايم', 'نعسات', 'فراش'], 'dark bedroom at night'],
+  [3, ['همس', 'كيهمس', 'كتهمس', 'وشوش'], 'whisper in the dark'],
+  [4, ['مقبرة', 'قبور', '=قبر', '=القبر', 'جبانة', 'مقابر', 'ضريح'], 'cemetery at night fog'],
+  [4, ['=حوش', '=الحوش', 'رياض'], 'old courtyard at night'],
+  [4, ['=بيت', '=البيت', '=بيتو', '=بيتها', 'غرفة'], 'dark room at night'],
+  [4, ['غابة', 'غابات', 'زيتون', '=شجر', 'شجرة'], 'dark forest fog'],
+  [4, ['=واد', '=الواد', 'وادي', '=نهر'], 'river at night fog'],
+  [4, ['=جبل', 'الجبال'], 'mountains at night'],
+  [4, ['صحرا', 'الصحراء'], 'desert at night'],
+  [4, ['=بحر', '=البحر'], 'dark sea at night'],
+  [4, ['=طريق', '=الطريق'], 'empty road at night'],
+  [4, ['كهف', 'مغارة'], 'dark cave'],
+  [4, ['سبيطار', 'مستشفى', 'صبيطار'], 'abandoned hospital'],
+  [4, ['مدرسة'], 'abandoned school'],
+  [4, ['=حمام', '=الحمام'], 'old hammam steam'],
+  [4, ['=قبو', '=لكاف'], 'dark basement'],
+  [4, ['=درج', '=الدروج', 'السلالم'], 'dark staircase'],
+  [4, ['=سطح', '=السطح'], 'rooftop at night'],
+  [4, ['دوار', 'بادية', 'عروبية', 'القرية'], 'village at night'],
+  [4, ['=درب', '=الدرب', 'زنقة', 'زقاق', 'حومة', 'دروب'], 'dark alley at night'],
+  [4, ['=الدار', '=فالدار', '=للدار', '=دارهم', '=ديور', '=الديور', 'منزل', 'المنزل'], 'abandoned house at night'],
+];
+
+function normAr(w) { return w.replace(/[ً-ْٰـ]/g, '').replace(/[أإآ]/g, 'ا'); }
+function stemsAr(w) {
+  const out = new Set([w]);
+  if (!NOSTRIP.has(w)) for (const p of ['و', 'ف', 'ب', 'ل', 'ك']) if (w.startsWith(p) && w.length > 3) out.add(w.slice(1));
+  for (const p of ['لل', 'ول', 'فل', 'بل']) if (w.startsWith(p) && w.length > 4) out.add(w.slice(2));
+  for (const v of Array.from(out)) if (v.startsWith('ال') && v.length > 4) out.add(v.slice(2));
+  return out;
+}
+function kwMatch(word, kws) {
+  const st = stemsAr(word);
+  for (let k of kws) {
+    const exact = k[0] === '=';
+    if (exact) k = k.slice(1);
+    for (const s of st) {
+      if (s === k) return true;
+      if (!exact && k.length >= 3 && s.startsWith(k) && s.length - k.length <= 2) return true;
+    }
+  }
+  return false;
+}
+function anyWord(words, kws) { return words.some(w => kwMatch(w, kws)); }
+
+function scenesOf(text) {
+  const parts = [];
+  for (const para of text.split(/\n+/)) {
+    let buf = '', depth = 0;
+    const chars = Array.from(para);
+    chars.forEach((ch, k) => {
+      buf += ch;
+      if ('«“'.includes(ch)) depth++;
+      if ('»”'.includes(ch)) depth--;
+      const nxt = chars[k + 1] || ' ', prv = chars[k - 1] || ' ';
+      const ell = ch === '…' || (ch === '.' && (nxt === '.' || prv === '.'));
+      if ('.!?؟'.includes(ch) && depth <= 0 && !ell && ' »”"'.includes(nxt)) { parts.push(buf.trim()); buf = ''; }
+    });
+    if (buf.trim()) parts.push(buf.trim());
+  }
+  let sc = [];
+  for (const p of parts.filter(p => /[؀-ۿa-zA-Z]/.test(p))) {
+    if (sc.length && sc[sc.length - 1].length < 28) sc[sc.length - 1] += ' ' + p;
+    else sc.push(p);
+  }
+  const MAX = 24;
+  if (sc.length > MAX) {
+    const g = Math.ceil(sc.length / MAX), out = [];
+    for (let i = 0; i < sc.length; i += g) out.push(sc.slice(i, i + g).join(' '));
+    sc = out;
+  }
+  return sc;
+}
+
+function queriesFor(scenes) {
+  let place = null, prev = null;
+  return scenes.map(text => {
+    const words = (normAr(text).match(/[ء-يٱ-ۓ]+/g) || []);
+    let best = null;
+    for (const [pri, kws, q] of DICT) {
+      const hit = Array.isArray(kws[0]) ? kws.every(group => anyWord(words, group)) : anyWord(words, kws);
+      if (!hit) continue;
+      if (pri === 4 && !place) place = q;
+      if (pri === 4) place = q;
+      if (pri < 4 && (!best || pri < best[0])) best = [pri, q];
+    }
+    let q = best ? best[1] : (place || 'dark night fog');
+    if (q === prev && place && place !== q) q = place;
+    prev = q;
+    return q;
+  });
+}
+
+function bestFile(files, target) {
+  const mp4 = (files || []).filter(f => f.link && (f.file_type || '').includes('mp4') && f.width);
+  if (!mp4.length) return null;
+  const under = mp4.filter(f => f.width <= target);
+  const pool = under.length ? under : mp4;
+  return pool.reduce((a, b) => (Math.abs(b.width - target) < Math.abs(a.width - target) ? b : a));
+}
+
+class KeyError extends Error {}
+async function pexels(kind, q, n) {
+  const key = localStorage.getItem(PEX);
+  if (!key) return [];
+  const base = kind === 'video' ? 'https://api.pexels.com/videos/search?' : 'https://api.pexels.com/v1/search?';
+  const prm = new URLSearchParams({ query: q, per_page: String(n), orientation: 'landscape' });
+  const r = await fetch(base + prm, { headers: { Authorization: key } });
+  if (r.status === 401 || r.status === 403) throw new KeyError('Pexels');
+  if (r.status === 429) throw new Error('limit');
+  if (!r.ok) return [];
+  const d = await r.json();
+  if (kind === 'video') {
+    return (d.videos || []).map(v => {
+      const f = bestFile(v.video_files, 1920), pv = bestFile(v.video_files, 640) || f;
+      return f && { kind: 'video', source: 'pexels', id: v.id, thumb: v.image, url: f.link, preview: pv.link, page: v.url,
+        author: v.user && v.user.name, dur: v.duration };
+    }).filter(Boolean);
+  }
+  return (d.photos || []).map(p => ({ kind: 'photo', source: 'pexels', id: p.id, thumb: p.src.medium, url: p.src.large2x || p.src.original,
+    preview: p.src.large || p.src.medium, page: p.url, author: p.photographer }));
+}
+
+async function pixabay(kind, q, n) {
+  const key = localStorage.getItem(PIX);
+  if (!key) return [];
+  const base = kind === 'video' ? 'https://pixabay.com/api/videos/?' : 'https://pixabay.com/api/?';
+  const prm = new URLSearchParams({ key, q: q.slice(0, 100), per_page: String(Math.max(3, n)), safesearch: 'true' });
+  if (kind === 'photo') { prm.set('image_type', 'photo'); prm.set('orientation', 'horizontal'); }
+  const r = await fetch(base + prm);
+  if (r.status === 400 || r.status === 401 || r.status === 403) throw new KeyError('Pixabay');
+  if (r.status === 429) throw new Error('limit');
+  if (!r.ok) return [];
+  const d = await r.json();
+  const hits = (d.hits || []).slice(0, n);
+  if (kind === 'video') {
+    return hits.map(h => {
+      const v = h.videos || {};
+      const f = (v.medium && v.medium.url) ? v.medium : v.large;
+      const pv = (v.tiny && v.tiny.url) ? v.tiny : ((v.small && v.small.url) ? v.small : f);
+      const th = (v.medium && v.medium.thumbnail) || (v.small && v.small.thumbnail) || (v.large && v.large.thumbnail) ||
+        (h.picture_id ? 'https://i.vimeocdn.com/video/' + h.picture_id + '_640x360.jpg' : '');
+      return f && f.url && { kind: 'video', source: 'pixabay', id: h.id, thumb: th, url: f.url, preview: pv.url, page: h.pageURL,
+        author: h.user, dur: h.duration };
+    }).filter(Boolean);
+  }
+  return hits.map(h => ({ kind: 'photo', source: 'pixabay', id: h.id, thumb: h.webformatURL, url: h.largeImageURL,
+    preview: h.webformatURL, page: h.pageURL, author: h.user }));
+}
+
+async function findMedia(q) {
+  if (QCACHE[q]) return QCACHE[q];
+  const jobs = [pexels('video', q, 4), pixabay('video', q, 3), pexels('photo', q, 2), pixabay('photo', q, 3)];
+  const res = await Promise.allSettled(jobs);
+  const keyErr = res.find(r => r.status === 'rejected' && r.reason instanceof KeyError);
+  const ok = res.map(r => (r.status === 'fulfilled' ? r.value : []));
+  if (!ok.some(a => a.length)) {
+    if (keyErr) throw keyErr.reason;
+    const lim = res.find(r => r.status === 'rejected');
+    if (lim) throw lim.reason;
+  }
+  const [pv, xv, pp, xp] = ok, out = [];
+  for (let i = 0; i < 4; i++) { if (pv[i]) out.push(pv[i]); if (xv[i]) out.push(xv[i]); }
+  for (let i = 0; i < 3; i++) { if (pp[i]) out.push(pp[i]); if (xp[i]) out.push(xp[i]); }
+  QCACHE[q] = out;
+  return out;
+}
+
+function mmss(s) { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function uid(it) { return it.source + ':' + it.id; }
+function sayS(t, bad) { $('sMsg').innerHTML = bad ? '<span class="err">' + t + '</span>' : t; }
+
+function renderScene(k) {
+  const sc = SCENES[k];
+  let el = document.getElementById('scene' + k);
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'card scene';
+    el.id = 'scene' + k;
+    $('scenes').appendChild(el);
+  }
+  const tiles = sc.items.length ? sc.items.map((it, j) => '<div class="tile' + (sc.sel.has(uid(it)) ? ' sel' : '') + '" data-k="' + k + '" data-j="' + j + '">' +
+    '<img loading="lazy" alt="" src="' + esc(it.thumb || '') + '"><span class="ts">' + (it.source === 'pexels' ? 'Pexels' : 'Pixabay') + '</span>' +
+    (it.kind === 'video' ? '<span class="tb">▶ ' + mmss(it.dur) + '</span>' : '<span class="tb">صورة</span>') + '<span class="ck">✓</span></div>').join('')
+    : '<p class="hint">' + (sc.loading ? 'جارٍ البحث...' : 'لا نتائج. جرّب كلمات أخرى.') + '</p>';
+  el.innerHTML = '<div class="row"><b>المشهد ' + (k + 1) + '</b><span class="q" dir="ltr">' + esc(sc.query) + '</span></div>' +
+    '<p class="st">' + esc(sc.text.length > 140 ? sc.text.slice(0, 140) + '…' : sc.text) + '</p>' +
+    '<div class="grid">' + tiles + '</div>' +
+    '<div class="row more"><input type="text" dir="ltr" placeholder="كلمات بحث أخرى بالإنجليزية" data-k="' + k + '">' +
+    '<button class="small" data-again="' + k + '">بحث</button></div>';
+}
+
+$('scenes').addEventListener('click', e => {
+  const t = e.target.closest('.tile');
+  if (t) return openItem(+t.dataset.k, +t.dataset.j);
+  const b = e.target.closest('[data-again]');
+  if (b) {
+    const k = +b.dataset.again, inp = document.querySelector('input[data-k="' + k + '"]');
+    const q = (inp.value || '').trim();
+    if (q) searchScene(k, q, true);
+  }
+});
+
+async function searchScene(k, q, manual) {
+  const sc = SCENES[k];
+  sc.query = q;
+  sc.loading = true;
+  sc.items = [];
+  renderScene(k);
+  try {
+    sc.items = await findMedia(q);
+  } catch (e) {
+    sc.loading = false;
+    renderScene(k);
+    throw e;
+  }
+  sc.loading = false;
+  if (manual || !sc.sel.size) {
+    sc.sel = new Set();
+    const used = new Set(SCENES.filter((o, i) => i !== k).flatMap(o => Array.from(o.sel)));
+    const pick = sc.items.find(it => it.kind === 'video' && !used.has(uid(it))) || sc.items.find(it => !used.has(uid(it))) || sc.items[0];
+    if (pick) sc.sel.add(uid(pick));
+  }
+  renderScene(k);
+  updateBar();
+}
+
+$('search').onclick = async () => {
+  const text = $('sStory').value.trim();
+  if (text.length < 20) return sayS('الصق نص القصة أولًا.', true);
+  if (!localStorage.getItem(PEX) && !localStorage.getItem(PIX)) { keysUI(true); return sayS('ضع مفتاح Pexels أو Pixabay أولًا.', true); }
+  const texts = scenesOf(text), qs = queriesFor(texts);
+  SCENES = texts.map((t, k) => ({ text: t, query: qs[k], items: [], sel: new Set(), loading: true }));
+  $('scenes').innerHTML = '';
+  SCENES.forEach((_, k) => renderScene(k));
+  $('search').disabled = true;
+  sayS('جارٍ البحث عن لقطات لـ ' + SCENES.length + ' مشهدًا...');
+  try {
+    for (let k = 0; k < SCENES.length; k++) await searchScene(k, SCENES[k].query, false);
+    sayS('اختر ما يعجبك، ثم اضغط الزر في الأسفل لتحميل المختار في ملف واحد.');
+  } catch (e) {
+    if (e instanceof KeyError) { keysUI(true); sayS('مفتاح <bdi>' + e.message + '</bdi> غير صحيح. انسخه من جديد.', true); }
+    else if (e.message === 'limit') sayS('وصلت إلى حد البحث المؤقت في الموقع. انتظر دقائق ثم أعد البحث.', true);
+    else sayS('تعذر البحث. تحقق من الإنترنت ثم أعد المحاولة.', true);
+  } finally {
+    $('search').disabled = false;
+  }
+};
+
+function selectedCount() { return SCENES.reduce((n, sc) => n + sc.sel.size, 0); }
+function updateBar() {
+  const n = selectedCount(), on = !$('stock').classList.contains('hidden') && n > 0;
+  $('packBar').classList.toggle('hidden', !on);
+  document.body.classList.toggle('padded', on);
+  $('makePack').textContent = 'حمّل المختار في ملف واحد (' + n + ')';
+}
+
+function openItem(k, j) {
+  const it = SCENES[k].items[j];
+  CUR = [k, j];
+  $('mMedia').innerHTML = it.kind === 'video'
+    ? '<video src="' + esc(it.preview) + '" poster="' + esc(it.thumb || '') + '" controls autoplay muted loop playsinline></video>'
+    : '<img alt="" src="' + esc(it.preview) + '">';
+  $('mDl').href = it.url;
+  $('mSrc').href = it.page || '#';
+  $('mSrc').textContent = (it.source === 'pexels' ? 'Pexels' : 'Pixabay') + (it.author ? ' — ' + it.author : '');
+  $('mPick').textContent = SCENES[k].sel.has(uid(it)) ? 'إلغاء الاختيار' : 'اختيار';
+  $('modal').classList.remove('hidden');
+}
+$('mClose').onclick = () => { $('modal').classList.add('hidden'); $('mMedia').innerHTML = ''; };
+$('mPick').onclick = () => {
+  const [k, j] = CUR, it = SCENES[k].items[j], id = uid(it);
+  if (SCENES[k].sel.has(id)) SCENES[k].sel.delete(id); else SCENES[k].sel.add(id);
+  $('mPick').textContent = SCENES[k].sel.has(id) ? 'إلغاء الاختيار' : 'اختيار';
+  renderScene(k);
+  updateBar();
+};
+
+$('makePack').onclick = async () => {
+  const title = $('sTitle').value.trim() || 'لقطات';
+  const items = [];
+  SCENES.forEach((sc, k) => sc.items.forEach(it => {
+    if (sc.sel.has(uid(it))) items.push({ scene: k + 1, text: sc.text, kind: it.kind, source: it.source, id: it.id, url: it.url, page: it.page, author: it.author || '' });
+  }));
+  if (!items.length) return;
+  const name = slug(title);
+  $('makePack').disabled = true;
+  try {
+    const spec = JSON.stringify({ title, created: new Date().toISOString(), items }, null, 1);
+    await commitFiles([{ path: 'pack.json', text: spec }], 'packs/' + name + '/', 'pack: ' + name + ' | ' + title, sayS);
+    sayS('أُرسلت الحزمة. يحمّل GitHub الملفات الآن، وتظهر في «حزمي» بعد دقائق كملف ZIP واحد.');
+    setTimeout(loadPacks, 6000);
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  } catch (e) {
+    sayS(explain(e), true);
+  } finally {
+    $('makePack').disabled = false;
+  }
+};
+
+let ptimer = null;
+async function loadPacks() {
+  clearTimeout(ptimer);
+  let runs = [], rels = [];
+  try {
+    runs = (await api('/actions/workflows/packs.yml/runs?per_page=15')).workflow_runs || [];
+    rels = await api('/releases?per_page=50');
+  } catch (e) {
+    $('packs').innerHTML = '<p class="err">' + explain(e) + '</p>';
+    return;
+  }
+  const byTag = {};
+  rels.forEach(r => byTag[r.tag_name] = r);
+  const seen = new Set(), items = [];
+  let busy = false;
+  for (const run of runs) {
+    const m = /^pack:\s*([a-z0-9][a-z0-9_-]*)/.exec(run.display_title || '');
+    if (!m || seen.has(m[1])) continue;
+    seen.add(m[1]);
+    const rel = byTag['pack-' + m[1]];
+    const title = (run.display_title.split('|')[1] || m[1]).trim();
+    let badge = '<span class="badge b-run">قيد التحميل</span>', body = '';
+    if (run.status !== 'completed') busy = true;
+    else if (rel && rel.assets && rel.assets.length) {
+      const z = rel.assets[0];
+      badge = '<span class="badge b-ok">جاهزة</span>';
+      body = '<div class="dl"><a class="primary" href="' + z.browser_download_url + '">ملف ZIP (<bdi>' + (z.size / 1048576).toFixed(0) + ' MB</bdi>)</a></div>';
+    } else badge = '<span class="badge b-bad">فشلت</span>';
+    items.push('<div class="ep"><div class="top"><span class="t">' + esc(title) + '</span>' + badge + '</div><div class="meta">' +
+      new Date(run.created_at).toLocaleString('ar-MA', { dateStyle: 'medium', timeStyle: 'short' }) + '</div>' + body + '</div>');
+  }
+  $('packs').innerHTML = items.length ? items.join('') : '<p class="hint">لا توجد حزم بعد.</p>';
+  $('refreshPacks').onclick = loadPacks;
+  if (busy) ptimer = setTimeout(loadPacks, 15000);
 }
 
 $('refresh').onclick = loadList;
