@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Low-Poly Stories player</title>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<style>html,body{margin:0;background:#111;color:#eee;font-family:sans-serif}canvas{display:block}#ui{padding:8px}</style>
+</head><body><div id="ui"></div><script type="module">
+import { createFilm } from '/engine/lib/film.js';
+import { createEpisode } from '/engine/lib/episode.js';
+const q = new URLSearchParams(location.search);
+window.__start = async (params = {}) => {
+  try {
+    const url = params.film || q.get('film');
+    let raw;
+    if (url.endsWith('.json')) raw = await (await fetch(url)).json();
+    else raw = (await import(url + (url.includes('?') ? '' : '?v=' + Date.now()))).default;
+    const o = { fps: params.fps || q.get('fps') || undefined, format: params.format || q.get('format') || undefined,
+      scale: +(params.scale || q.get('scale') || 1), filmBase: url.slice(0, url.lastIndexOf('/') + 1), duration: params.duration || q.get('duration') || undefined, noDof: params.noDof || q.get('nodof') === '1' };
+    let F;
+    if (raw.scenes) { // episode: many scenes timed to a narration
+      const base = url.slice(0, url.lastIndexOf('/') + 1);
+      const transcript = raw.transcript ? (typeof raw.transcript === 'string' ? await (await fetch(base + raw.transcript)).json() : raw.transcript) : null;
+      F = await createEpisode(raw, { ...o, transcript });
+      window.__allSfx = () => F.allSfx();
+    } else F = await createFilm(raw, o);
+    window.__film = F;
+    window.__meta = F.meta;
+    window.__renderFrame = (i, qual) => F.render(i, qual);
+    window.__sheet = (idx, cols, tw) => F.sheet(idx, cols, tw);
+    window.__snap = () => F.render(+(q.get('frame') || 0));
+    window.__ready = true;
+    if (q.get('preview') === '1') { // interactive preview in a normal browser
+      const img = new Image(); document.body.appendChild(img); img.style.maxHeight = '92vh';
+      let i = 0; const ui = document.getElementById('ui');
+      const tick = async () => { img.src = await F.render(i, 0.8); ui.textContent = `${F.meta.title} · ${(i / F.meta.fps).toFixed(2)}s / ${F.meta.duration}s`; i = (i + 1) % F.meta.frames; setTimeout(tick, 1000 / F.meta.fps); };
+      tick();
+    }
+  } catch (e) { window.__error = String(e && e.stack || e); console.error(e); }
+};
+if (q.get('wait') !== '1') window.__start();
+</script></body></html>

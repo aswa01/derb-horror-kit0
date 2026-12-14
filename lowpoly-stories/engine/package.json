@@ -1,0 +1,24 @@
+{
+  "name": "lowpoly-stories",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Low-poly 3D story videos from a narration recording: three.js + headless Chrome + ffmpeg + Whisper (sherpa-onnx)",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "three": "^0.170.0",
+    "playwright-core": "^1.50.0",
+    "@fontsource/cairo": "^5.1.0"
+  },
+  "optionalDependencies": {
+    "ffmpeg-static": "^5.2.0"
+  },
+  "scripts": {
+    "render": "node render.mjs",
+    "sample": "node render.mjs examples/sample/story.episode.js",
+    "preview": "node render.mjs examples/sample/story.episode.js --sheet --scale 0.5"
+  },
+  "license": "MIT"
+}
