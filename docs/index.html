@@ -46,6 +46,7 @@
   button.small { background: #222735; color: var(--text); border: 0; border-radius: 10px; padding: 7px 12px; font: inherit; font-size: 14px; cursor: pointer; }
   ol { padding-inline-start: 20px; margin: 8px 0; }
   ol li { margin-bottom: 6px; }
+  bdi { white-space: nowrap; }
   a { color: var(--gold); }
   .bar { height: 8px; background: #0e1016; border-radius: 6px; overflow: hidden; margin-top: 10px; }
   .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--red), var(--red2)); transition: width .3s; }
@@ -82,9 +83,9 @@
     <p class="hint">تحتاج الصفحة إلى مفتاح من حسابك على GitHub لترسل الحلقات. تفعل هذا مرة واحدة فقط.</p>
     <ol>
       <li>افتح <a id="tokenLink" target="_blank" rel="noopener">صفحة إنشاء المفتاح</a> (الاسم والمدة والصلاحيات معبأة مسبقًا).</li>
-      <li>في خانة <b>Repository access</b> اختر <b>Only select repositories</b> ثم اختر <b>derb-horror-kit0</b>.</li>
-      <li>تأكد أن <b>Contents</b> على <b>Read and write</b> و<b>Actions</b> على <b>Read-only</b>.</li>
-      <li>اضغط <b>Generate token</b>، ثم انسخ المفتاح الذي يبدأ بـ <code>github_pat_</code> والصقه هنا.</li>
+      <li>في خانة <b><bdi>Repository access</bdi></b> اختر <b><bdi>Only select repositories</bdi></b> ثم اختر <b><bdi>derb-horror-kit0</bdi></b>.</li>
+      <li>تأكد أن <b><bdi>Contents</bdi></b> على <b><bdi>Read and write</bdi></b> و<b><bdi>Actions</bdi></b> على <b><bdi>Read-only</bdi></b>.</li>
+      <li>اضغط <b><bdi>Generate token</bdi></b>، ثم انسخ المفتاح الذي يبدأ بـ <code><bdi>github_pat_</bdi></code> والصقه هنا.</li>
     </ol>
     <label for="token">المفتاح</label>
     <input id="token" type="password" placeholder="github_pat_..." autocomplete="off" dir="ltr">
@@ -103,7 +104,7 @@
     <div class="file">
       <label class="pick" for="voice" style="margin:0">اختيار ملف</label>
       <input id="voice" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus,.aac,.amr">
-      <span class="name" id="voiceName">لم يُختر أي ملف</span>
+      <span class="name" id="voiceName" dir="auto">لم يُختر أي ملف</span>
     </div>
     <label for="style">شكل الحلقة</label>
     <select id="style">
@@ -165,9 +166,9 @@ async function api(path, method, body) {
 
 function explain(e) {
   if (e.status === 401) return 'المفتاح غير صالح أو انتهت مدته. اضغط «تغيير المفتاح» وأنشئ مفتاحًا جديدًا.';
-  if (e.status === 403 || e.status === 404) return 'المفتاح لا يملك الصلاحيات اللازمة (Contents: Read and write و Actions: Read-only على derb-horror-kit0).';
-  if (e.status === 422) return 'رفض GitHub الطلب: ' + e.message;
-  return 'حدث خطأ: ' + e.message + '. تحقق من الإنترنت ثم أعد المحاولة.';
+  if (e.status === 403 || e.status === 404) return 'المفتاح لا يملك الصلاحيات اللازمة: <bdi>Contents: Read and write</bdi> و<bdi>Actions: Read-only</bdi> على <bdi>derb-horror-kit0</bdi>.';
+  if (e.status === 422) return 'رفض GitHub الطلب: <bdi>' + esc(e.message) + '</bdi>';
+  return 'حدث خطأ: <bdi>' + esc(e.message) + '</bdi>. تحقق من الإنترنت ثم أعد المحاولة.';
 }
 
 function show() {
@@ -402,7 +403,7 @@ async function loadList() {
         else if (/\.jpg$/.test(x.name)) a.th = x;
         else if (/\.srt$/.test(x.name)) a.srt = x;
       });
-      const size = x => x ? ' (' + (x.size / 1048576).toFixed(0) + ' MB)' : '';
+      const size = x => x ? ' (<bdi>' + (x.size / 1048576).toFixed(0) + ' MB</bdi>)' : '';
       if (a.th) body += '<img loading="lazy" alt="" src="' + a.th.browser_download_url + '">';
       body += '<div class="dl">' +
         (a.ep ? '<a class="primary" href="' + a.ep.browser_download_url + '">الحلقة' + size(a.ep) + '</a>' : '') +

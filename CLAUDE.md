@@ -25,6 +25,15 @@ He sends the recording (any audio format) and usually the story text. Make the w
 Blender is not used for episodes (he asked: it is far too slow). His voice and images stay out of git (.gitignore);
 `story.txt`, `title.txt` and `plan.json` may be committed.
 
+## The phone app (he can make episodes without Claude)
+
+`docs/index.html` (GitHub Pages: https://aswa01.github.io/derb-horror-kit0/, served from `horror-kit` /docs) sends a
+folder to `inbox/<name>/` (story.txt, voice.*, optional title.txt, style.txt, images/) with his fine-grained token;
+`.github/workflows/montage.yml` runs `studio/app.py` on it and publishes release `ep-<name>` (episode, Short, thumbnail,
+SRT), which the page lists. Without a title, `plan.auto_title` names the episode. If a run fails, read its log with
+`gh api repos/aswa01/derb-horror-kit0/actions/runs/<id>/jobs`, fix the code, push, and rerun the folder from the
+Actions tab (workflow_dispatch with the folder name).
+
 ## When he asks for an episode without a recording
 
 He usually sends the story text or its voice-over, and may not give a title.
