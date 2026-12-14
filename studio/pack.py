@@ -86,7 +86,7 @@ def main(folder, outdir):
     with open(os.path.join(outdir, 'title.txt'), 'w', encoding='utf-8') as f:
         f.write(spec.get('title') or name)
     with open(os.path.join(outdir, 'notes.md'), 'w', encoding='utf-8') as f:
-        f.write('%d ملفًا لـ %d مشهدًا، مرتبة حسب المشاهد. فيها `scenes.txt` (المشهد ونصه) و`credits.txt` (المصادر).\n'
+        f.write('عدد الملفات: %d، وعدد المشاهد: %d. الملفات مرتبة حسب المشاهد، ومعها `scenes.txt` (نص كل مشهد) و`credits.txt` (المصادر).\n'
                 % (len(got), len(scenes)))
         if missed:
             f.write('\nتعذر تحميل %d، ويمكن تحميلها من صفحاتها:\n\n' % len(missed))
