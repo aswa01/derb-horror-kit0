@@ -1,0 +1,5 @@
+{"title": "تجربة اللقطات", "items": [
+ {"scene": 1, "text": "تجربة Pixabay", "kind": "video", "source": "pixabay", "id": 125, "url": "https://cdn.pixabay.com/video/2015/08/08/125-135736646_large.mp4", "page": "https://pixabay.com/videos/id-125/", "author": "Pixabay"},
+ {"scene": 2, "text": "تجربة Pexels", "kind": "photo", "source": "pexels", "id": 2014422, "url": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", "page": "https://www.pexels.com/photo/2014422/", "author": "Joey Farina"},
+ {"scene": 3, "text": "ملف من GitHub", "kind": "photo", "source": "github", "id": 1, "url": "https://github.com/aswa01/derb-horror-kit0/releases/download/ep-bir_alhouch-test/bir_alhouch-test_thumbnail.jpg", "page": "https://github.com/aswa01/derb-horror-kit0/releases", "author": "derb"}
+]}
