@@ -3,7 +3,13 @@
 This repository belongs to Anas, who runs the Moroccan horror-story YouTube channel «الدرب المظلم».
 Reply to him in Modern Standard Arabic (fos7a), short and clear: he works from his phone and is not a programmer.
 
-## When he sends his voice recording (full montage, never Blender)
+## Default since 22 December 2026: 3D with `studio3d/` (branch `horror-3d`)
+
+Anas chose code-made 3D over the 2D looks. For every new episode use `studio3d/` (see `studio3d/README.md`): fixed 3D
+intro (only the title changes) and outro, story film in `studio3d/films/<slug>.js` copied from `addaqqa_athalitha.js`,
+voice prepared with `voice3d.py`, then a 9:16 Short with `--v`. `studio/` (2D) stays for the phone app or on request.
+
+## When he sends his voice recording and asks for the 2D version (never Blender)
 
 He sends the recording (any audio format) and usually the story text. Make the whole episode with `studio/`:
 
