@@ -1,1 +1,1 @@
-{"name":"studio3d","private":true,"type":"module","dependencies":{"three":"0.170.0"}}
+{"name":"studio3d","private":true,"type":"module","dependencies":{"harfbuzzjs":"^1.6.4","three":"0.170.0"}}
