@@ -11,12 +11,13 @@ function look(p,q,f,sh=.004,t=0,roll=0){cam.fov=f;cam.updateProjectionMatrix();c
 // يعيد كل شيء إلى وضعه الأصلي؛ يُستدعى في أول كل إطار. kn = أوقات الدق
 function reset(t,kn=[]){J.visible=true;J.position.set(0,0,.56);J.scale.setScalar(.97);J.rotation.set(0,Math.PI,0);armK.visible=true;armD.visible=false;head.rotation.set(0,0,0);irisM.opacity=1;key.intensity=rimL.intensity=0;moon.intensity=.9;hemi.intensity=.55;hdoor.leaf.rotation.y=0;strip.visible=false;feet.forEach(f=>f.visible=false);cl2.intensity=0;phM.map=T1;rib.visible=false;entry.leaf.rotation.y=0;inner.leaf.rotation.y=0;inner.hd.rotation.z=0;bolt.position.x=-.5;
  armK.rotation.x=-.42*kP(t,kn);const j=jolt(t,kn);hdoor.position.x=j*.006;hdoor.kn.rotation.x=-Math.abs(j)*.5;inner.position.x=j*.012;inner.kn.rotation.x=-Math.abs(j)*.7}
+// vig = قوة تعتيم الأطراف (1 كامل)
 // on = قوة القناديل الثلاثة (0 باب الدار، 1 الوسط، 2 المدخل)؛ inRoom = المشهد داخل البيت
-function render(t,on,inRoom=false,roomLight=15){const fk=.86+.14*n(t*3,9);A.visible=!inRoom;Q.visible=inRoom;if(inRoom)J.visible=false;
+function render(t,on,inRoom=false,roomLight=15,vig=1){const fk=.86+.14*n(t*3,9);A.visible=!inRoom;Q.visible=inRoom;if(inRoom)J.visible=false;
  lamps.forEach((o,i)=>{const v=inRoom?0:on[i]*(.88+.12*n(t*4,i*3));o.l.intensity=o.I*v;o.sp.material.opacity=.75*v;o.gl.color.set('#ffc36b').multiplyScalar(.08+.92*v)});
  cl1.intensity=inRoom?roomLight*fk:0;if(inRoom){moon.intensity=.12;hemi.intensity=roomLight<10?.3:.9;flame.scale.set(.5*fk,.62*fk,1);if(strip.visible&&!cl2.intensity)cl2.intensity=.8}
  dust.position.set(inRoom?RX:0,-(t*.03)%.2,inRoom?0:cam.position.z-6);dust.position.x+=Math.sin(t*.3)*.1;mists.forEach((m,i)=>m.position.x=Math.sin(t*.2+i*1.7)*.9);
- r.render(S,cam);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.imageSmoothingQuality='high';x.drawImage(r.domElement,0,0,OW,OH);x.fillStyle=vg;x.fillRect(0,0,OW,OH)}
+ r.render(S,cam);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.imageSmoothingQuality='high';x.drawImage(r.domElement,0,0,OW,OH);x.globalAlpha=vig;x.fillStyle=vg;x.fillRect(0,0,OW,OH);x.globalAlpha=1}
 const black=()=>{x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle='#030405';x.fillRect(0,0,OW,OH)};
 const wash=(a,rgb='150,10,5')=>{x.fillStyle=`rgba(${rgb},${a})`;x.fillRect(0,0,OW,OH)};
 const gr=document.createElement('canvas');gr.width=gr.height=256;{const g=gr.getContext('2d'),d=g.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=R()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=20}g.putImageData(d,0,0)}

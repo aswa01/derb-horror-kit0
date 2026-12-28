@@ -6,7 +6,8 @@ Reply to him in Modern Standard Arabic (fos7a), short and clear: he works from h
 ## Default since 22 December 2026: 3D with `studio3d/` (branch `horror-3d`)
 
 Anas chose code-made 3D over the 2D looks. For every new episode use `studio3d/` (see `studio3d/README.md`): fixed 3D
-intro (only the title changes) and outro, story film in `studio3d/films/<slug>.js` copied from `addaqqa_athalitha.js`,
+intro (only the title changes) and outro, both made with `studio3d/brand.sh "<title>"` and joined to the story with
+`studio3d/wrap.py`, story film in `studio3d/films/<slug>.js` copied from `addaqqa_athalitha.js`,
 voice prepared with `voice3d.py`, then a 9:16 Short with `--v`. `studio/` (2D) stays for the phone app or on request.
 
 ## When he sends his voice recording and asks for the 2D version (never Blender)

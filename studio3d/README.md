@@ -6,7 +6,11 @@
 |---|---|
 | `world.js` | العالم: الدرب، باب الدار، البيت من الداخل، الجد بالجلابة، القناديل، الضباب |
 | `stage.js` | الكاميرا، والكلمات على الشاشة، ودوائر الدقات الثلاث، والمعالجة النهائية |
-| `films/intro.js` و`films/outro.js` | المقدمة والخاتمة الثابتتان في كل حلقة. لا يتغير فيهما إلا عنوان الحلقة |
+| `films/intro.js` و`films/outro.js` | المقدمة (8.5 ثوانٍ) والخاتمة (15 ثانية) الثابتتان في كل حلقة. لا يتغير فيهما إلا عنوان الحلقة |
+| `brand.sh` | المقدمة بالعنوان والخاتمة، بالصوت، بأمر واحد |
+| `wrap.py` | يركّب الحلقة كاملة: الهوك، المقدمة، القصة، الخاتمة |
+| `brand.js` | الهوية المجسّمة: حروف عربية ثلاثية الأبعاد (`text3d`)، أرض مبللة، لوحة الدرب، سلاسل، ميداليات |
+| `fonts/` | خط Cairo (رخصة OFL)، محفوظ في المستودع لأن التصوير لا يعمل بدونه |
 | `films/addaqqa_athalitha.js` | قصة كاملة كمثال: «الدقة الثالثة». انسخها لبناء قصة جديدة |
 | `voice3d.py` | يحذف الجمل المعادة، ويكتم النفَس، وينظّف الصوت |
 | `fx.py` | المؤثرات الصوتية، وتخفت وحدها تحت صوت الراوي |
@@ -16,12 +20,13 @@
 ```bash
 ./studio3d/setup.sh
 python3 studio3d/voice3d.py voice.m4a out/voice.wav                       # صوت نظيف بلا أخطاء
-python3 studio3d/fx.py studio3d/films/intro.cues.json out/intro.wav
-python3 studio3d/render.py intro --title "عنوان الحلقة" --audio out/intro.wav --out out/intro.mp4
-python3 studio3d/fx.py studio3d/films/outro.cues.json out/outro.wav
-python3 studio3d/render.py outro --audio out/outro.wav --out out/outro.mp4
+./studio3d/brand.sh "عنوان الحلقة" 24                                      # المقدمة والخاتمة في out/brand/
+python3 studio3d/wrap.py --title "عنوان الحلقة" --hook hook.mp4 --story story.mp4 --out out/episode.mp4
 python3 studio3d/render.py FILM --stills 1,5,9                            # لقطات للمراجعة قبل التصوير
 python3 studio3d/render.py FILM --fps 24 --ss 0.667 --audio out/mix.wav   # الأسرع للقصص الطويلة
 ```
 
 أضف `--v` للنسخة العمودية (شورت). مدة التصوير: نحو 8 دقائق لكل دقيقة من القصة على جهاز بمعالجين.
+
+العنوان الطويل يُقسم وحده على سطرين. تحته اسم السلسلة «حكايات الليل»، ويتغير بـ `--series` في `render.py`.
+شاشة نهاية يوتيوب: من الثانية 7 إلى 12.5 من الخاتمة، الفيديو فوق الإطار (يمين) وزر الاشتراك فوق الدائرة (يسار).
