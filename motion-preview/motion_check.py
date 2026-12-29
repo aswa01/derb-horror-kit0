@@ -9,6 +9,7 @@ python3 motion_check.py previz.mp4 --out a.mp4  # مع فيديو معلَّم
 import argparse
 import subprocess
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -16,9 +17,10 @@ import numpy as np
 SIDE = 640               # أطول ضلع عند التحليل
 SMALL = 0.14             # ارتفاع الشخصية إلى ارتفاع الصورة: تحتها تخرج تمثالاً
 FROZEN_S = 2.5           # ثوانٍ بلا حركة
-FROZEN_V = 0.05          # طول جسم في الثانية
+STILL = 0.08             # أقل من هذا (بطول الجسم) في ثانية كاملة = واقف
 RUN_V = 3.5              # أسرع من الجري العادي بكثير
 START_V = 1.2            # انطلاق مفاجئ من الوقوف
+GROW = 0.02              # تغيّر الحجم في ثانية كاملة
 CAM_FAST = 0.8           # عرض صورة في الثانية
 CAM_ROLL = 25.0          # درجات في الثانية
 
@@ -77,18 +79,18 @@ def read_video(path, max_seconds=60):
 
 def find_hues(frames):
     """ألوان الشخصيات الموجودة في المشهد الرمادي."""
-    hist = np.zeros(180)
+    hist = np.zeros(180)                # أعلى حضور للون في أي إطار، حتى لا تضيع شخصية تظهر في لقطة واحدة
     sat = []
-    for f in frames[:: max(1, len(frames) // 24)]:
+    for f in frames[:: max(1, len(frames) // 90)]:
         hsv = cv2.cvtColor(f, cv2.COLOR_BGR2HSV)
         sat.append(np.median(hsv[..., 1]))
         m = (hsv[..., 1] > 100) & (hsv[..., 2] > 45)
-        hist += np.bincount(hsv[..., 0][m], minlength=180)[:180] / m.size
+        hist = np.maximum(hist, np.bincount(hsv[..., 0][m], minlength=180)[:180] / m.size)
     if np.median(sat) > 70:            # ليس بلوكينغ رمادياً
         return []
     h = np.convolve(np.r_[hist[-6:], hist, hist[:6]], np.ones(7), "same")[6:-6]
     hues, h = [], h.copy()
-    while h.max() > 0.0006 * len(sat) and len(hues) < 8:
+    while h.max() > 0.0004 and len(hues) < 8:
         p = int(h.argmax())
         hues.append(p)
         for d in range(-12, 13):
@@ -133,6 +135,26 @@ def spans(flags, times, min_s, gap=2):
     if start is not None:
         out.append((start, last))
     return [(times[a], times[b]) for a, b in out if times[b] - times[a] >= min_s]
+
+
+def file_issues(path):
+    """شروط الفيديو المرجعي في HappyWan (وثائق Alibaba Cloud، ديسمبر 2026)."""
+    cap = cv2.VideoCapture(str(path))
+    fps, n = cap.get(cv2.CAP_PROP_FPS) or 24, cap.get(cv2.CAP_PROP_FRAME_COUNT)
+    w, h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    cap.release()
+    sec, mb, out = n / fps, Path(path).stat().st_size / 1e6, []
+    if sec > 45.05:
+        out.append(f"المدة {sec:.1f} ث، والحد 45. قصّ {sec - 45:.1f} ث")
+    if sec < 2:
+        out.append(f"المدة {sec:.1f} ث، والحد الأدنى 2")
+    if not 23.9 <= fps <= 60.1:
+        out.append(f"السرعة {fps:.0f} إطاراً، والمقبول من 24 إلى 60")
+    if min(w, h) < 240 or max(w, h) > 4096:
+        out.append(f"المقاس {w}×{h}، والمقبول من 240 إلى 4096 لكل ضلع")
+    if mb > 200:
+        out.append(f"الحجم {mb:.0f} ميغا، والحد 200")
+    return out
 
 
 def analyse(path):
@@ -188,6 +210,24 @@ def analyse(path):
     def inside(b):
         return b[0] > 3 and b[1] > 3 and b[0] + b[2] < W - 3
 
+    # شخصية تظهر كاملة في وسط الصورة دفعة واحدة: قطعة إلى الزاوية نفسها إن لم يبق أحد من الإطار السابق، وإلا فخطأ
+    def pops(q):
+        if len(q.boxes) < 5 or q.first == 0 or not inside(q.boxes[q.first]):
+            return False
+        near = [q.boxes[i] for i in sorted(q.boxes)[1:8]]
+        return all(q.boxes[q.first][k] > 0.85 * np.median([x[k] for x in near]) for k in (2, 3))
+
+    for q in [q for q in tracks if pops(q)]:
+        i = q.first
+        if i in cuts or any(o.hue == q.hue and 0 < i - o.last <= 3 for o in tracks):
+            continue
+        if any(o.first < i <= o.last for o in tracks):
+            issues.append(Issue(YELLOW, t[i], t[i], f"الشخصية ذات اللون {color_name(q.hue)} تظهر فجأة من العدم.",
+                "أدخلها من طرف الصورة أو من وراء شيء، أو ابدأ بها من أول اللقطة."))
+        else:
+            cuts.append(i)
+    cuts.sort()
+
     for a in tracks:
         for b in tracks:
             if a is not b and a.hue == b.hue and 0 < b.first - a.last <= 3 and b.first not in cuts \
@@ -215,10 +255,24 @@ def analyse(path):
             cut_edge = min(x, x2) <= 2 or max(x + w, x2 + w2) >= W - 2 or max(y + h, y2 + h2) >= H - 2
             if not cut_edge:
                 tr.speed[a] = float(np.hypot(x2 + w2 / 2 - p[0], y2 + h2 - p[1]) / max(h, 1) / (k / fps))
+        still, f1 = [], int(round(fps))                    # الوقوف يُقاس على ثانية كاملة، فلا يخدعه بكسل واحد
+        for a in idx:
+            b = a + f1
+            if b not in tr.boxes or any(cams[j] is None for j in range(a + 1, b + 1)):
+                still.append(False)
+                continue
+            x, y, w, h = tr.boxes[a]
+            p, zoom = np.array([x + w / 2, y + h], float), 1.0
+            for j in range(a + 1, b + 1):
+                p = cams[j][:, :2] @ p + cams[j][:, 2]
+                zoom *= np.hypot(cams[j][0, 0], cams[j][1, 0])
+            x2, y2, w2, h2 = tr.boxes[b]
+            grow = abs(h2 / max(h * zoom, 1) - 1)          # يكبر أو يصغر: يمشي نحو الكاميرا أو بعيداً عنها
+            still.append(np.hypot(x2 + w2 / 2 - p[0], y2 + h2 - p[1]) / max(h, 1) < STILL and grow < GROW)
+        frozen = [(a, b + 1.0) for a, b in spans(still, [t[i] for i in idx], FROZEN_S - 1.0)]
         vi = sorted(tr.speed)
         v = np.array([tr.speed[i] for i in vi])
         vt = [t[i] for i in vi]
-        frozen = spans(v < FROZEN_V, vt, FROZEN_S) if len(v) else []
 
         if size < SMALL:
             issues.append(Issue(RED, t[idx[0]], t[idx[-1]],
@@ -247,7 +301,7 @@ def analyse(path):
     unknown = sum(c is None for i, c in enumerate(cams) if i and i not in cuts) / max(1, n - 1)
     issues.sort(key=lambda q: (q.level != RED, q.start))
     return dict(frames=frames, fps=fps, size=(W, H), duration=n / fps, hues=hues, tracks=tracks, cuts=cuts,
-                issues=issues, camera_unknown=unknown, cam_v=cam_v)
+                issues=issues, camera_unknown=unknown, cam_v=cam_v, file=file_issues(path))
 
 
 def report(r):
@@ -258,12 +312,13 @@ def report(r):
         if red or yel:
             head += "\n\nفحصت حركة الكاميرا وحدها."
     elif red:
-        head = f"## 🔴 لا ترسله بعد: {len(red)} مشكلة يجب إصلاحها"
+        head = f"## 🔴 لا ترسله بعد. مشاكل يجب إصلاحها: {len(red)}"
     elif yel:
-        head = f"## 🟡 يمكن إرساله، مع {len(yel)} ملاحظة"
+        head = f"## 🟡 يمكن إرساله. ملاحظات: {len(yel)}"
     else:
         head = "## 🟢 لم أجد مشكلة في الحركة"
     out = [head, f"المدة {r['duration']:.1f} ث · {r['fps']:.0f} إطاراً في الثانية · الشخصيات: {len(r['tracks'])} · القطعات: {len(r['cuts'])}"]
+    out.append("✅ الملف مقبول مرجعاً في HappyWan" if not r["file"] else "⚠️ **لا يقبله HappyWan مرجعاً:** " + "، ".join(r["file"]) + ".")
     for q in r["issues"]:
         when = f"{q.start:.1f} ث" if q.end - q.start < 0.15 else f"من {q.start:.1f} إلى {q.end:.1f} ث"
         out.append(f"{'🔴' if q.level == RED else '🟡'} **{when}:** {q.text}<br>**الحل:** {q.fix}")

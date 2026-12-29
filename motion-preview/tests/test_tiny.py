@@ -52,6 +52,28 @@ cfg = tf.DepthAnythingConfig(backbone_config=tf.Dinov2Config(hidden_size=16, num
 d = tempfile.mkdtemp(); tf.DepthAnythingForDepthEstimation(cfg).save_pretrained(d)
 tf.DPTImageProcessor(size={"height": 28, "width": 28}).save_pretrained(d)
 ap.DEPTH = d
-dv = ap.depth_video(frames, 0.03)
+dv = ap.normalise(ap.depth_raw(frames), (48, 64), 0.03)
 assert len(dv) == 17 and dv[0].size == (64, 48) and dv[0].mode == "RGB"
 print("OK encoder + depth")
+
+# الفيديو الطويل: التقسيم، والتكملة من آخر إطارات الجزء السابق
+S = ap.SCOPES
+P = ap.plan(720, [160, 304, 432, 576], S[2], 49)
+got = set()
+for a, b, c in P:
+    assert b - a <= 49 and not any(a < x < b for x in (160, 304, 432, 576))
+    got |= set(range(a, b))
+assert got == set(range(720)), "ناقص"
+Q = ap.plan(720, [160, 304, 432, 576], S[1], 49, [500])
+assert len(Q) == 5 and Q[3][0] <= 500 < Q[3][1] and Q[0][:2] == (0, 49), Q
+ap.QUALITY["t"] = (64, 48, 17, 2)
+long, size = ap.load_clip(sys.argv[1], 0, (64, 48), 60 * 16)
+kept, og = [], ap.generate
+def g2(*a, **k):
+    kept.append(len(k["keep"])); return og(*a, **k)
+ap.generate = g2
+pr = ap.plan(len(long), [30], S[2], 17)
+out, src = ap.render(long, size, [30], pr, emb, list(ap.MODES)[0], "t", 1, lambda f, m: None, lambda: pipe)
+assert len(out) == len(src) == len(long), (len(out), len(src), len(long))
+assert all((a == b).all() for a, b in zip(src, long)) and kept == [5 if c else 0 for *_, c in pr]
+print("OK long:", len(P), "parts for 45 s full,", len(Q), "for one per shot")
